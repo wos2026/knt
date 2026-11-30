@@ -67,6 +67,11 @@ select:focus{outline:2px solid var(--ice);border-color:var(--accent)}
 .howto figure{margin:0;display:flex;flex-direction:column;gap:6px}
 .howto img{display:block;width:100%;height:auto;border-radius:8px}
 .howto .note{font-weight:700}
+.exq .lab .opt{margin-left:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.exlead{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-line}
+.exlink{display:inline-flex;margin:0 0 14px;text-decoration:none}
+.seg.multi button[aria-pressed=true]::before{content:"✓ "}
+.f.exq.skip{display:none}
 .pwimg{display:block;width:100%;max-width:360px;height:auto;border-radius:8px;margin-top:6px}
 .bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center}
 .bar .btn.pri{flex:1;justify-content:center;font-size:16px;padding:13px}
@@ -127,6 +132,13 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
       </div>
     </section>
 
+    <section class="card" id="extraBox" hidden>
+      <h2 id="exTitle"></h2>
+      <p class="exlead" id="exLead" hidden></p>
+      <a class="btn exlink" id="exLink" target="_blank" rel="noopener" hidden></a>
+      <div id="exItems"></div>
+    </section>
+
     <section class="card">
       <h2>英雄の育成状況 <small>英雄ごとに「遠征スキル」「★」「段」を選んでください</small></h2>
       <div class="howto">
@@ -185,7 +197,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
     start({ API_URL:FORM_API, ID:SID, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
       DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.alliances&&c.alliances.length>1)?'':(c.alliances&&c.alliances[0])||c.alliance||'-'),
       JOIN:c.join, JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
-      MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance });
+      MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null });
   }).catch(function(e){ fail((e&&e.message&&!/fetch|network|load failed/i.test(e.message))?e.message:'読み込みに失敗しました。電波の良いところで再読み込みしてください。'); });
 
 function start(C){
@@ -196,7 +208,7 @@ function start(C){
   $('joinLab').textContent = C.JOIN_LABEL || '参加可能時間';
   if (C.MEMO_HINT) { $('memoHint').textContent = C.MEMO_HINT; $('memoHint').hidden = false; }
   $('foot').textContent='WOS2026　製作者「FURUKANA」';
-  var st = { alliance:'', join:'', furnace:'', troops:{盾:'',槍:'',弓:''}, heroes:{} };
+  var st = { alliance:'', join:'', furnace:'', troops:{盾:'',槍:'',弓:''}, heroes:{}, extra:{} };
 
   $('title').textContent = C.TITLE;
   $('lead').textContent = C.LEAD;
@@ -249,6 +261,44 @@ function start(C){
       t.appendChild(r);
     });
   }
+  var EX=(C.EXTRA&&C.EXTRA.items&&C.EXTRA.items.length)?C.EXTRA:null;
+  function exSkip(){ return !!(EX&&EX.skipValue&&st.extra[EX.items[0].label]===EX.skipValue); }
+  function exSync(){ if(!EX) return; var sk=exSkip(); [].forEach.call($('exItems').children,function(d,i){ d.classList.toggle('skip', sk&&i>0); }); }
+  function buildExtra(){
+    if(!EX) return;
+    $('extraBox').hidden=false; $('exTitle').textContent=EX.title||'追加の質問';
+    if(EX.lead){ $('exLead').textContent=EX.lead; $('exLead').hidden=false; }
+    if(EX.url){ $('exLink').href=EX.url; $('exLink').textContent=(EX.urlLabel||'リンクを開く')+' ↗'; $('exLink').hidden=false; }
+    var box=$('exItems'); box.innerHTML='';
+    EX.items.forEach(function(q,i){
+      var d=document.createElement('div'); d.className='f exq'; var id='ex-'+i;
+      var lab=document.createElement(q.type==='select'&&q.options.length<=6||q.type==='multi'?'span':'label'); lab.className='lab'; if(lab.tagName==='LABEL') lab.htmlFor=id;
+      lab.textContent=q.label; var tg=document.createElement('span'); tg.className=q.required?'req':'opt'; tg.textContent=q.required?'必須':(q.type==='multi'?'任意・複数選択可':'任意'); lab.appendChild(tg);
+      if(q.type==='multi'&&q.required) tg.textContent='必須・複数選択可';
+      d.appendChild(lab);
+      var cur=st.extra[q.label];
+      if(q.type==='select'&&q.options.length<=6){
+        var r=document.createElement('div'); r.className='radios'; d.appendChild(r);
+        seg(r,q.options,function(){return st.extra[q.label];},function(v){ st.extra[q.label]=v; exSync(); });
+      } else if(q.type==='select'){
+        var sel=document.createElement('select'); sel.id=id; sel.innerHTML='<option value="">選択してください</option>';
+        q.options.forEach(function(o){ var op=document.createElement('option'); op.value=op.textContent=o; sel.appendChild(op); });
+        sel.value=cur||''; sel.onchange=function(){ st.extra[q.label]=sel.value; exSync(); save(); }; d.appendChild(sel);
+      } else if(q.type==='multi'){
+        var m=document.createElement('div'); m.className='seg multi'; d.appendChild(m);
+        var arr=Array.isArray(cur)?cur:[]; st.extra[q.label]=arr;
+        q.options.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o; b.setAttribute('aria-pressed',arr.indexOf(o)>=0);
+          b.onclick=function(){ var a=st.extra[q.label]=(st.extra[q.label]||[]).slice(), k=a.indexOf(o); if(k>=0) a.splice(k,1); else a.push(o); b.setAttribute('aria-pressed',k<0); save(); };
+          m.appendChild(b); });
+      } else {
+        var inp=document.createElement('input'); inp.type='text'; inp.id=id; if(q.type==='number') inp.inputMode='decimal';
+        inp.value=cur||''; inp.oninput=function(){ st.extra[q.label]=inp.value; save(); }; d.appendChild(inp);
+      }
+      if(q.hint){ var h=document.createElement('span'); h.className='hint'; h.textContent=q.hint; d.appendChild(h); }
+      box.appendChild(d);
+    });
+    exSync();
+  }
   function hv(n){ return st.heroes[n] || (st.heroes[n] = {}); }
   var GEAR={}; H.forEach(function(h){ if(h.gear) GEAR[h.name]=1; });
   function done(v,name){ return v && (v.s===0 || (v.s>=1 && typeof v.r==='number' && (v.r===5 || typeof v.d==='number') && (!GEAR[name] || typeof v.g==='number'))); }
@@ -300,7 +350,7 @@ function start(C){
   }
   function load(){
     try{ var d=JSON.parse(localStorage.getItem(DRAFT)||'null'); if(!d) return;
-      st=d.st||st; st.troops=st.troops||{盾:'',槍:'',弓:''}; st.heroes=st.heroes||{}; Object.keys(st.heroes).forEach(function(k){ if(typeof st.heroes[k]!=='object'||!st.heroes[k]) st.heroes[k]={}; });
+      st=d.st||st; st.troops=st.troops||{盾:'',槍:'',弓:''}; st.heroes=st.heroes||{}; st.extra=(st.extra&&typeof st.extra==='object')?st.extra:{}; Object.keys(st.heroes).forEach(function(k){ if(typeof st.heroes[k]!=='object'||!st.heroes[k]) st.heroes[k]={}; });
       $('name').value=d.name||''; $('power').value=d.power||''; $('memo').value=d.memo||'';
     }catch(e){}
   }
@@ -314,6 +364,7 @@ function start(C){
     if(!st.furnace) miss.push('大溶鉱炉レベル');
     if(!$('power').value.trim()) miss.push('総力');
     if(!st.troops.盾||!st.troops.槍||!st.troops.弓) miss.push('兵士レベル');
+    if(EX){ var sk=exSkip(); EX.items.forEach(function(q,i){ if(!q.required||(sk&&i>0)) return; var v=st.extra[q.label]; if(Array.isArray(v)?!v.length:!String(v||'').trim()) miss.push(q.label); }); }
     var mh=H.filter(function(h){return !done(st.heroes[h.name],h.name);});
     document.querySelectorAll('.hero').forEach(function(d){
       d.classList.toggle('miss', !done(st.heroes[d.dataset.name],d.dataset.name)); });
@@ -332,7 +383,7 @@ function start(C){
     if(!C.API_URL){ err.textContent='送信先が未設定のため送れません。管理者に連絡してください。'; err.hidden=false; return; }
     var heroes={}; H.forEach(function(h){ var v=st.heroes[h.name]; heroes[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) heroes[h.id].gear=v.g; });
     var body={ action:'submit', id:C.ID, name:$('name').value.trim(), alliance:st.alliance, join:st.join, furnace:st.furnace,
-      power:$('power').value.trim(), troops:st.troops, heroes:heroes, memo:$('memo').value.trim() };
+      power:$('power').value.trim(), troops:st.troops, heroes:heroes, memo:$('memo').value.trim(), extra:st.extra };
     var btn=$('send'); btn.disabled=true; btn.textContent='送信中…';
     fetch(C.API_URL,{method:'POST',body:JSON.stringify(body)})
       .then(function(r){return r.json();})
@@ -349,13 +400,15 @@ function start(C){
     $('form').hidden=true; $('done').hidden=false;
     $('doneMsg').textContent = b.name+' さんの回答を'+(updated?'更新しました（前の回答を上書き）。':'受け付けました。');
     var s=$('sum'); s.innerHTML='';
+    if(EX){ var sk=exSkip(); EX.items.forEach(function(q,i){ if(sk&&i>0) return; var v=b.extra[q.label]; v=Array.isArray(v)?v.join('・'):String(v||''); if(!v) return;
+      var d=document.createElement('div'); d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=q.label; d.lastChild.textContent=v; s.appendChild(d); }); }
     H.forEach(function(h){ var v=b.heroes[h.id]; var d=document.createElement('div');
       d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=h.name; d.lastChild.textContent=v.skill===0?'未所持':'Lv'+v.skill+' / ★'+v.star+(v.star<5?'-'+v.step:'')+(typeof v.gear==='number'?' / 専'+(v.gear?'Lv'+v.gear:'なし'):''); s.appendChild(d); });
     window.scrollTo({top:0,behavior:'smooth'});
   }
   $('again').onclick=function(){ if(isClosed()){ closeForm(); return; } $('done').hidden=true; $('form').hidden=false; window.scrollTo({top:0}); };
 
-  load(); buildName(); buildTop(); buildHeroes(); prog();
+  load(); buildName(); buildTop(); buildExtra(); buildHeroes(); prog();
 }
 })();
 </script>

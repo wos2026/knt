@@ -63,6 +63,12 @@ td.h{min-width:3.6em;padding:3px}
 .miss{display:flex;flex-wrap:wrap;gap:6px}
 .miss span{background:var(--knt-bg);color:var(--knt);font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
 .miss em{font-style:normal;color:var(--ok);font-weight:700;font-size:13px}
+.exsum{display:flex;flex-direction:column;gap:8px;font-size:12px}
+.exsum .q{font-weight:800;margin-bottom:4px}
+.exsum .opts{display:flex;flex-wrap:wrap;gap:6px}
+.exsum .opts span{background:var(--chip);border-radius:8px;padding:3px 8px}
+.exsum .opts b{margin-left:4px}
+#exTbl td{white-space:nowrap}
 .memo{font-size:12px;display:flex;flex-direction:column;gap:6px}
 .memo div{background:var(--bg);border-radius:8px;padding:6px 9px}
 .memo b{margin-right:6px}
@@ -98,6 +104,12 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
       <a class="btn" id="toEdit" href="create.html" hidden>設定を変更</a>
       <a class="btn" id="toAdmin" href="admin.html" hidden>幹部ページへ</a>
     </div>
+
+    <section class="card" style="margin-top:16px" id="exBox" hidden>
+      <h2 id="exT"></h2>
+      <div class="exsum" id="exSum"></div>
+      <div class="scroll" style="margin-top:10px"><table id="exTbl"></table></div>
+    </section>
 
     <section style="margin-top:16px">
       <h2>英雄ごとのまとめ <small>右上遠征スキルLv ／ ★ ／ 専用装備</small></h2>
@@ -138,7 +150,7 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
     return fetch(FORM_API+'?action=results&id='+encodeURIComponent(SID)+(KEY?'&key='+encodeURIComponent(KEY):'')+'&t='+Date.now()).then(function(r){return r.json()});
   }
   function toC(c){ return { TITLE:c.title, DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'],
-    JOIN:c.join, JOIN_LABEL:c.joinLabel||'参加', FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance }; }
+    JOIN:c.join, JOIN_LABEL:c.joinLabel||'参加', FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   function fail(m){ $('meta').textContent=''; $('err').textContent=m; $('err').hidden=false; }
   if(DEMO && !SID){ var d=genDefaults(4); start(toC({title:'サンプル集計',deadline:'',join:['21時開始から参加','21時途中から参加','23時開始から参加','23時途中から参加','不参加'],joinLabel:'参加可能時間',furnace:d.furnace,troop:d.troop,heroes:d.heroes,alliance:'KNT',server:'4148'}), null); return; }
   if(!FORM_API) return fail('保存先が未設定です（管理者の設定待ち）。');
@@ -203,7 +215,7 @@ function start(C, first){
       '<div><b>'+dash+' / '+rows.length+'</b><span>参加予定（'+ATT.map(function(j){return j.replace('から参加','')+' '+rows.filter(function(r){return r['参加可能時間']===j}).length}).join('・')+'）</span></div>';
     var ft=$('ftype'); ft.innerHTML='';
     ['全部','盾','槍','弓'].forEach(function(t){var b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t===ftype);b.onclick=function(){ftype=t;show()};ft.appendChild(b)});
-    summary(); table(); memos(); missing();
+    summary(); table(); memos(); missing(); extra();
   }
 
   var SK=[{k:5,l:'Lv5',c:'var(--l5)'},{k:4,l:'Lv4',c:'var(--l4)'},{k:3,l:'Lv3',c:'var(--l3)'},{k:2,l:'Lv1-2',c:'var(--l2)'},{k:0,l:'未所持',c:'var(--line)'}];
@@ -260,6 +272,23 @@ function start(C, first){
     box.hidden=false; $('missN').textContent=m.length+'人';
     $('missList').innerHTML = m.length ? m.map(function(n){return '<span>'+esc(n)+'</span>'}).join('') : '<em>全員回答済みです</em>';
   }
+  function extra(){
+    var EX=C.EXTRA; if(!EX||!EX.items||!EX.items.length){ $('exBox').hidden=true; return; }
+    $('exBox').hidden=false; $('exT').textContent=EX.title||'追加の質問';
+    var av=function(r,l){ return (r['追加']&&r['追加'][l])||''; };
+    var skipped=function(r){ return !!(EX.skipValue&&av(r,EX.items[0].label)===EX.skipValue); };
+    $('exSum').innerHTML=EX.items.filter(function(q){return q.type==='select'||q.type==='multi'}).map(function(q,qi){
+      var first=q===EX.items[0], tgt=rows.filter(function(r){return first||!skipped(r)});
+      var c={}; tgt.forEach(function(r){ var v=av(r,q.label); if(!v) return; (q.type==='multi'?v.split('・'):[v]).forEach(function(x){c[x]=(c[x]||0)+1}); });
+      var none=tgt.filter(function(r){return !av(r,q.label)}).length;
+      var opts=q.options.length>8?q.options.filter(function(o){return c[o]}):q.options;
+      return '<div><div class="q">'+esc(q.label)+'</div><div class="opts">'+opts.map(function(o){return '<span>'+esc(o)+'<b>'+(c[o]||0)+'</b></span>'}).join('')+(none?'<span>未回答<b>'+none+'</b></span>':'')+(!opts.length&&!none?'<span>—</span>':'')+'</div></div>';
+    }).join('');
+    var f=EX.items[0], ord=f.options||[];
+    var list=rows.slice().sort(function(a,b){ var x=ord.indexOf(av(a,f.label)), y=ord.indexOf(av(b,f.label)); x=x<0?99:x; y=y<0?99:y; return x-y || String(a['プレイヤー名']).localeCompare(String(b['プレイヤー名']),'ja'); });
+    $('exTbl').innerHTML='<thead><tr><th>名前</th>'+EX.items.map(function(q){return '<th>'+esc(q.label)+'</th>'}).join('')+'</tr></thead><tbody>'+
+      list.map(function(r){ return '<tr><th>'+esc(r['プレイヤー名'])+'</th>'+EX.items.map(function(q,i){var v=av(r,q.label); if(!v&&i&&skipped(r)) return '<td></td>'; return '<td'+(q.type==='number'?' class="n"':'')+'>'+(v?esc(v):'—')+'</td>'}).join('')+'</tr>'; }).join('')+'</tbody>';
+  }
   function memos(){
     var m=rows.filter(function(r){return r['ひとこと']});
     $('memoBox').hidden=!m.length;
@@ -269,10 +298,12 @@ function start(C, first){
   $('csv').onclick=function(){
     var head=['プレイヤー名','所属同盟','参加可能時間','回答日時','大溶鉱炉','総力','兵士(盾)','兵士(槍)','兵士(弓)'];
     H.forEach(function(h){head.push(h.name+' スキル',h.name+' ★'); if(h.gear) head.push(h.name+' 専用装備')}); head.push('ひとこと');
+    var EXI=(C.EXTRA&&C.EXTRA.items)||[]; EXI.forEach(function(q){head.push(q.label)});
     var q=function(s){s=s==null?'':String(s);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
     var lines=[head.map(q).join(',')].concat(rows.map(function(r){
       var a=[r['プレイヤー名'],r['所属同盟'],r['参加可能時間'],r['回答日時'],r['大溶鉱炉'],r['総力'],r['兵士(盾)'],r['兵士(槍)'],r['兵士(弓)']];
       H.forEach(function(h){var v=r.heroes[h.id]; a.push(!v?'':v.skill===0?'未所持':v.skill, starTxt(v)); if(h.gear) a.push(v&&typeof v.gear==='number'?v.gear:'')}); a.push(r['ひとこと']);
+      EXI.forEach(function(q){a.push((r['追加']&&r['追加'][q.label])||'')});
       return a.map(q).join(',')}));
     var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}), a=document.createElement('a');
     a.href=URL.createObjectURL(blob); a.download=(C.TITLE||'アンケート').replace(/[\\/:*?"<>|]/g,'_')+'.csv'; document.body.appendChild(a); a.click(); a.remove();

@@ -279,7 +279,8 @@ function cleanConfig_(c) {
     heroes: list(c.heroes, 20, MAX_HEROES),
     members: list(c.members, 30, MAX_MEMBERS),
     memoHint: str(c.memoHint, 80),
-    publicResults: !!c.publicResults
+    publicResults: !!c.publicResults,
+    extra: cleanExtra_(c.extra, str, list)
   };
   if (!out.alliances.length && out.alliance) out.alliances = [out.alliance];
   if (!out.title) return { error: 'タイトルを入力してください' };
@@ -288,6 +289,46 @@ function cleanConfig_(c) {
   if (!out.furnace.length || !out.troop.length) return { error: '大溶鉱炉・兵士レベルの選択肢を入力してください' };
   if (out.closeAt && isNaN(new Date(out.closeAt).getTime())) return { error: '締切の日時が正しくありません' };
   return out;
+}
+
+/* 追加の質問（作成ページで自由に足せる質問） */
+var EXTRA_TYPES = { select: 1, multi: 1, number: 1, text: 1 };
+function cleanExtra_(e, str, list) {
+  if (!e || typeof e !== 'object' || !Array.isArray(e.items)) return null;
+  var seen = {}, items = [];
+  e.items.slice(0, 15).forEach(function (q) {
+    if (!q || typeof q !== 'object') return;
+    var label = str(q.label, 80), type = EXTRA_TYPES[q.type] ? q.type : 'text';
+    if (!label || seen[label] || label === 'heroes') return;
+    seen[label] = 1;
+    var o = { label: label, type: type, required: !!q.required, hint: str(q.hint, 160) };
+    if (type === 'select' || type === 'multi') { o.options = list(q.options, 40, 30); if (!o.options.length) return; }
+    items.push(o);
+  });
+  if (!items.length) return null;
+  var url = str(e.url, 300);
+  if (url && !/^https:\/\/[^\s]+$/.test(url)) url = '';
+  return { title: str(e.title, 60) || '追加の質問', lead: str(e.lead, 400), url: url, urlLabel: str(e.urlLabel, 40),
+    skipValue: str(e.skipValue, 40), items: items };
+}
+function cleanExtraAnswer_(cfg, raw, str) {
+  var ex = cfg.extra, out = {};
+  if (!ex || !ex.items) return { ok: true, value: null };
+  raw = (raw && typeof raw === 'object') ? raw : {};
+  var first = ex.items[0], skip = ex.skipValue && first && str(raw[first.label], 40) === ex.skipValue;
+  for (var i = 0; i < ex.items.length; i++) {
+    var q = ex.items[i], v = raw[q.label], val = '';
+    if (q.type === 'multi') {
+      val = (Array.isArray(v) ? v : []).map(function (x) { return str(x, 40); })
+        .filter(function (x, j, a) { return q.options.indexOf(x) >= 0 && a.indexOf(x) === j; }).join('・');
+    } else if (q.type === 'select') {
+      val = str(v, 40); if (val && q.options.indexOf(val) < 0) val = '';
+    } else val = str(v, q.type === 'number' ? 30 : 200);
+    if (skip && i > 0) val = '';
+    else if (q.required && !val) return { ok: false, error: '未入力：' + q.label };
+    out[q.label] = val;
+  }
+  return { ok: true, value: out };
 }
 
 /* ---------- 読み出し ---------- */
@@ -350,6 +391,8 @@ function submit_(r) {
     if (v.gear != null && v.gear !== '') o.gear = clamp_(v.gear, 0, 10);
     heroes[hid] = o;
   });
+  var ex = cleanExtraAnswer_(cfg, r.extra, str);
+  if (!ex.ok) return { ok: false, error: ex.error };
   var ans = {
     'プレイヤー名': name,
     '所属同盟': ally,
@@ -360,6 +403,7 @@ function submit_(r) {
     'ひとこと': str(r.memo, 500),
     heroes: heroes
   };
+  if (ex.value) ans['追加'] = ex.value;
   var sh = sheet_(SH_ANSWERS, HEAD_ANSWERS);
   var nk = s.id + '|' + norm_(name), now = new Date();
   var hit = sh.getRange('B:B').createTextFinder(nk).matchEntireCell(true).findNext();
@@ -395,7 +439,8 @@ function writeView_(cfg, key, when, ans) {
   var head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), VIEW_HEAD.length)).getValues()[0].map(String);
   var hs = ans.heroes || {}, ids = (cfg.heroes || []).filter(function (id) { return hs[id]; });
   Object.keys(hs).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-  var added = [];
+  var added = [], exq = (cfg.extra && cfg.extra.items) ? cfg.extra.items.map(function (q) { return q.label; }) : [];
+  exq.forEach(function (l) { if (head.indexOf(l) < 0) { head.push(l); added.push(l); } });
   ids.forEach(function (id) { var h = HERO_NAMES[id] || id; if (head.indexOf(h) < 0) { head.push(h); added.push(h); } });
   if (added.length) sh.getRange(1, head.length - added.length + 1, 1, added.length).setValues([added]);
   var row = head.map(function () { return ''; });
@@ -403,6 +448,8 @@ function writeView_(cfg, key, when, ans) {
     ans['兵士(盾)'], ans['兵士(槍)'], ans['兵士(弓)'], ans['ひとこと']];
   base.forEach(function (v, i) { row[i] = i === 2 ? v : cell_(v); });
   ids.forEach(function (id) { row[head.indexOf(HERO_NAMES[id] || id)] = heroText_(hs[id]); });
+  var xa = ans['追加'] || {};
+  exq.forEach(function (l) { row[head.indexOf(l)] = cell_(xa[l] || ''); });
   var hit = sh.getRange('A:A').createTextFinder(key).matchEntireCell(true).findNext();
   if (hit) sh.getRange(hit.getRow(), 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }

@@ -40,6 +40,11 @@ textarea.tall{min-height:200px}
 .hchk.off{opacity:.45}
 .face{width:30px;height:30px;border-radius:7px;object-fit:cover;flex:none;border:1px solid var(--line)}
 .face.ini{display:inline-flex;align-items:center;justify-content:center;background:var(--chip);color:var(--accent);font-size:13px;font-weight:800}
+.exq{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--bg)}
+.exq .head{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px;font-weight:800;color:var(--muted)}
+.exq .head .sp{flex:1}
+.exq .btn{padding:5px 9px;font-size:12px}
+.exq textarea{min-height:90px}
 .chk{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:700;cursor:pointer}
 .chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
 .cnt{font-family:var(--f-num);font-size:12px;color:var(--muted)}
@@ -158,6 +163,40 @@ textarea.tall{min-height:200px}
     </section>
 
     <section class="card">
+      <h2>追加の質問 <small>任意</small></h2>
+      <p class="hint" style="margin:0 0 10px">英雄・兵士以外に聞きたいことを足せます。回答ページでは「兵士レベル」の下に出ます。</p>
+      <div class="tools" style="margin-bottom:12px">
+        <button class="btn sm pri" type="button" id="exPreset">戦争学園（T11解放）の質問を入れる</button>
+        <button class="btn sm" type="button" id="exAdd">＋ 質問を1つ追加</button>
+      </div>
+      <div id="exWrap" hidden>
+        <div class="f">
+          <label class="lab" for="exTitle">見出し</label>
+          <input type="text" id="exTitle" maxlength="60" placeholder="例：戦争学園（T11解放）の確認">
+        </div>
+        <div class="f">
+          <label class="lab" for="exLead">説明文<span class="opt">任意</span></label>
+          <textarea id="exLead" maxlength="400" style="min-height:80px"></textarea>
+        </div>
+        <div class="row2">
+          <div class="f">
+            <label class="lab" for="exUrl">参考リンク<span class="opt">任意</span></label>
+            <input type="text" id="exUrl" placeholder="https://…">
+          </div>
+          <div class="f">
+            <label class="lab" for="exUrlLabel">リンクのボタン名</label>
+            <input type="text" id="exUrlLabel" maxlength="40" placeholder="例：戦争学園 計算機を開く">
+          </div>
+        </div>
+        <div class="f">
+          <label class="lab" for="exSkip">最初の質問がこの答えなら、残りの質問を出さない<span class="opt">任意</span></label>
+          <input type="text" id="exSkip" maxlength="40" placeholder="例：解放済み">
+        </div>
+        <div id="exList"></div>
+      </div>
+    </section>
+
+    <section class="card">
       <h2>その他</h2>
       <div class="f">
         <label class="lab" for="memoHint">ひとこと欄の説明<span class="opt">任意</span></label>
@@ -251,6 +290,61 @@ textarea.tall{min-height:200px}
   $('hNone').onclick=function(){ sel={}; renderHeroes(); };
   $('members').oninput=function(){ var n=lines('members').length; $('mCount').textContent=n?n+'人':''; };
 
+  /* --- 追加の質問 --- */
+  var exItems=[];
+  var EX_TYPES=[['select','選択（1つ）'],['multi','選択（複数OK）'],['number','数字'],['text','文章']];
+  var WAR_LV=['FC1','FC1-1','FC1-2','FC1-3','FC1-4','FC2','FC2-1','FC2-2','FC2-3','FC2-4','FC3','FC3-1','FC3-2','FC3-3','FC3-4','FC4','FC4-1','FC4-2','FC4-3','FC4-4','FC5'];
+  function exRender(){
+    $('exWrap').hidden=!exItems.length && !$('exTitle').value;
+    var box=$('exList'); box.innerHTML='';
+    exItems.forEach(function(q,i){
+      var d=document.createElement('div'); d.className='exq';
+      d.innerHTML='<div class="head"><span>質問 '+(i+1)+'</span><span class="sp"></span><button type="button" class="btn up">↑</button><button type="button" class="btn dn">↓</button><button type="button" class="btn del">削除</button></div>'+
+        '<div class="f"><input type="text" class="ql" maxlength="80" placeholder="質問文"></div>'+
+        '<div class="row2"><div class="f"><select class="qt"></select></div><div class="f"><label class="chk"><input type="checkbox" class="qr"> <span>必須にする</span></label></div></div>'+
+        '<div class="f qof"><label class="lab">選択肢 <span class="opt">1行に1つ</span></label><textarea class="qo"></textarea></div>'+
+        '<div class="f"><input type="text" class="qh" maxlength="160" placeholder="補足（任意）：どこを見ればいいか など"></div>';
+      var ql=d.querySelector('.ql'), qt=d.querySelector('.qt'), qr=d.querySelector('.qr'), qo=d.querySelector('.qo'), qh=d.querySelector('.qh');
+      EX_TYPES.forEach(function(t){ var o=document.createElement('option'); o.value=t[0]; o.textContent=t[1]; qt.appendChild(o); });
+      ql.value=q.label||''; qt.value=q.type||'select'; qr.checked=!!q.required; qo.value=(q.options||[]).join('\n'); qh.value=q.hint||'';
+      function opt(){ d.querySelector('.qof').hidden=!(qt.value==='select'||qt.value==='multi'); }
+      opt();
+      ql.oninput=function(){q.label=ql.value}; qh.oninput=function(){q.hint=qh.value}; qr.onchange=function(){q.required=qr.checked};
+      qt.onchange=function(){q.type=qt.value; opt()}; qo.oninput=function(){q.options=qo.value.split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)};
+      d.querySelector('.del').onclick=function(){ exItems.splice(i,1); exRender(); };
+      d.querySelector('.up').onclick=function(){ if(i){ exItems.splice(i-1,0,exItems.splice(i,1)[0]); exRender(); } };
+      d.querySelector('.dn').onclick=function(){ if(i<exItems.length-1){ exItems.splice(i+1,0,exItems.splice(i,1)[0]); exRender(); } };
+      box.appendChild(d);
+    });
+  }
+  function exFill(e){
+    e=e||{}; $('exTitle').value=e.title||''; $('exLead').value=e.lead||''; $('exUrl').value=e.url||''; $('exUrlLabel').value=e.urlLabel||''; $('exSkip').value=e.skipValue||'';
+    exItems=(e.items||[]).map(function(q){return {label:q.label,type:q.type,required:!!q.required,hint:q.hint||'',options:(q.options||[]).slice()}}); exRender();
+  }
+  $('exAdd').onclick=function(){ $('exWrap').hidden=false; if(!$('exTitle').value) $('exTitle').value='追加の質問'; exItems.push({label:'',type:'select',required:false,hint:'',options:[]}); exRender(); };
+  $('exPreset').onclick=function(){
+    if(exItems.length && !confirm('いまの追加の質問を、戦争学園（T11解放）の質問に置き換えますか？')) return;
+    exFill({ title:'戦争学園（T11解放）の確認', url:'https://wos2026.github.io/', urlLabel:'戦争学園 計算機を開く', skipValue:'解放済み',
+      lead:'下のボタンで「戦争学園 計算機」を開き、今の建物レベル・研究の進み具合・バッグの中身を入れてください。\n「5 目標日」で日時を12月5日（SVS当日）にすると、間に合うかどうかが表示されます。その数字を写してください。\nT11をもう解放した人は、最初の質問だけでOKです。',
+      items:[
+        {label:'T11（兵士）の状況', type:'select', required:true, options:['解放済み','研究中','まだ始めていない']},
+        {label:'戦争学園の今のレベル', type:'select', required:true, options:WAR_LV, hint:'計算機の「1 建物とバッグ」→「戦争学園の今のレベル」と同じ'},
+        {label:'12月5日までに研究が間に合う？', type:'select', required:true, options:['目標日までに間に合う','加速が足りない','研究が残っていない'], hint:'計算機「5 目標日」の「研究時間（加速込み）」の下の表示'},
+        {label:'足りない加速', type:'text', options:[], hint:'「加速があと ○日○時間 足りない」の ○日○時間（間に合う人は空欄）'},
+        {label:'足りない火晶微粒子', type:'number', options:[], hint:'計算機「足りない火晶微粒子」の数字（足りていれば 0）'},
+        {label:'火晶交換は1日200回以内でOK？', type:'select', options:['上限200回内でOK','上限200回を超える','足りています'], hint:'「5 目標日」の「1日あたりの微粒子」の下の表示'},
+        {label:'足りない火晶', type:'number', options:[], hint:'計算機「足りない火晶」の数字（足りていれば 0）'},
+        {label:'足りない鋼材', type:'text', options:[], hint:'計算機「足りない鋼材」の数字。例：24.17M（足りていれば 0）'},
+        {label:'足りない資源', type:'multi', options:['肉','木','石炭','鉄鉱','全部足りている'], hint:'計算機の「内訳」の表で「不足」に数字が出ているもの（OKなら足りています）'}
+      ]});
+    $('exWrap').hidden=false; $('exList').scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  function exConfig(){
+    var items=exItems.map(function(q){return {label:String(q.label||'').trim(),type:q.type,required:!!q.required,hint:String(q.hint||'').trim(),options:(q.options||[]).slice()}}).filter(function(q){return q.label});
+    if(!items.length) return null;
+    return { title:$('exTitle').value.trim(), lead:$('exLead').value.trim(), url:$('exUrl').value.trim(), urlLabel:$('exUrlLabel').value.trim(), skipValue:$('exSkip').value.trim(), items:items };
+  }
+
   /* --- 初期値 --- */
   setLines('join',['21:00までにログインしてスタートダッシュできる','途中参加','参加できない']);
   applyGen(5,true);
@@ -261,7 +355,7 @@ textarea.tall{min-height:200px}
     $('joinLabel').value=c.joinLabel||'参加可能時間'; setLines('join',c.join); setLines('members',c.members); $('members').oninput();
     $('memoHint').value=c.memoHint||'';
     gen=c.gen||4; renderGens(); sel={}; (c.heroes||[]).forEach(function(id){sel[id]=1}); renderHeroes();
-    setLines('furnace',c.furnace); setLines('troop',c.troop); fillClose(c.closeAt);
+    setLines('furnace',c.furnace); setLines('troop',c.troop); fillClose(c.closeAt); exFill(c.extra);
   }
   function topErr(m){ $('topErr').textContent=m; $('topErr').hidden=false; }
   function toLogin(){ location.href='admin.html'; }
@@ -288,13 +382,14 @@ textarea.tall{min-height:200px}
     var c=closeInfo();
     return { title:$('title').value.trim(), server:$('server').value.trim(), alliance:$('alliance').value.trim(), alliances:lines('allies'), lead:$('lead').value.trim(),
       gen:gen, closeAt:c.closeAt, deadline:c.deadline, joinLabel:$('joinLabel').value.trim()||'参加可能時間', join:lines('join'),
-      furnace:lines('furnace'), troop:lines('troop'), members:lines('members'), memoHint:$('memoHint').value.trim(), publicResults:true,
+      furnace:lines('furnace'), troop:lines('troop'), members:lines('members'), memoHint:$('memoHint').value.trim(), publicResults:true, extra:exConfig(),
       heroes:HERO_DB.filter(function(h){return h.gen<=gen&&sel[h.id]}).sort(function(a,b){return (b.gen||0)-(a.gen||0)}).map(function(h){return h.id}) };
   }
   $('form').addEventListener('submit', function(ev){
     ev.preventDefault();
     var err=$('err'); err.hidden=true; var c=config(), miss=[];
     if(!c.title) miss.push('タイトル');
+    if(c.extra) c.extra.items.forEach(function(q){ if((q.type==='select'||q.type==='multi')&&!q.options.length) miss.push('追加の質問「'+q.label+'」の選択肢'); });
     if(!c.heroes.length) miss.push('対象の英雄');
     if(!c.join.length) miss.push('参加可能時間の選択肢');
     if(!c.furnace.length||!c.troop.length) miss.push('大溶鉱炉・兵士レベルの選択肢');
