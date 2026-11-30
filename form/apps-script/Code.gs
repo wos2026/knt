@@ -274,6 +274,7 @@ function cleanConfig_(c) {
     closeAt: str(c.closeAt, 40),
     joinLabel: str(c.joinLabel, 40) || '参加可能時間',
     join: list(c.join, 40, MAX_OPTIONS),
+    lateTimes: list(c.lateTimes, 20, MAX_OPTIONS),
     furnace: list(c.furnace, 20, MAX_OPTIONS),
     troop: list(c.troop, 20, MAX_OPTIONS),
     heroes: list(c.heroes, 20, MAX_HEROES),
@@ -391,12 +392,18 @@ function submit_(r) {
     if (v.gear != null && v.gear !== '') o.gear = clamp_(v.gear, 0, 10);
     heroes[hid] = o;
   });
+  var join = str(r.join, 40), late = '';
+  if (/途中/.test(join) && cfg.lateTimes && cfg.lateTimes.length) {
+    late = str(r.late, 20);
+    if (cfg.lateTimes.indexOf(late) < 0) return { ok: false, error: '未入力：何時から参加できるか' };
+  }
   var ex = cleanExtraAnswer_(cfg, r.extra, str);
   if (!ex.ok) return { ok: false, error: ex.error };
   var ans = {
     'プレイヤー名': name,
     '所属同盟': ally,
-    '参加可能時間': str(r.join, 40),
+    '参加可能時間': join,
+    '途中参加の時刻': late,
     '大溶鉱炉': str(r.furnace, 20),
     '総力': str(r.power, 20),
     '兵士(盾)': str(t['盾'], 20), '兵士(槍)': str(t['槍'], 20), '兵士(弓)': str(t['弓'], 20),
@@ -415,7 +422,7 @@ function submit_(r) {
 }
 
 /* ---------- 同盟別タブ（見る用。システムは「回答」タブだけを使う） ---------- */
-var VIEW_HEAD = ['キー', 'アンケート', '回答日時', 'プレイヤー名', '所属同盟', '参加可能時間', '大溶鉱炉', '総力', '兵士(盾)', '兵士(槍)', '兵士(弓)', 'ひとこと'];
+var VIEW_HEAD = ['キー', 'アンケート', '回答日時', 'プレイヤー名', '所属同盟', '参加可能時間', '途中参加の時刻', '大溶鉱炉', '総力', '兵士(盾)', '兵士(槍)', '兵士(弓)', 'ひとこと'];
 var HERO_NAMES = { jeronimo: 'ジェロニモ', natalia: 'ナタリア', jasmine: 'ジャスミン', zinman: 'ジンマン', flint: 'フリント', philly: 'フレンダー',
   alonso: 'アロンゾ', logan: 'ローガン', mia: 'ミア', greg: 'グレッグ', akmos: 'アクモス', reina: 'レイナ', lion: 'リオン', hector: 'ヘクトー',
   norah: 'ノラ', gwen: 'グエン', wuming: '無名', renee: 'レネ', wayne: 'ウェイン', sergey: 'セルゲイ', jessie: 'ジェシー', patrick: 'パトリック',
@@ -436,20 +443,20 @@ function heroText_(v) {
 function writeView_(cfg, key, when, ans) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), name = viewName_(cfg), sh = ss.getSheetByName(name);
   if (!sh) { sh = ss.insertSheet(name); sh.appendRow(VIEW_HEAD); sh.setFrozenRows(1); sh.setFrozenColumns(4); sh.hideColumns(1); }
-  var head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), VIEW_HEAD.length)).getValues()[0].map(String);
+  var head = sh.getRange(1, 1, 1, Math.max(sh.getLastColumn(), 1)).getValues()[0].map(String);
   var hs = ans.heroes || {}, ids = (cfg.heroes || []).filter(function (id) { return hs[id]; });
   Object.keys(hs).forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); });
-  var added = [], exq = (cfg.extra && cfg.extra.items) ? cfg.extra.items.map(function (q) { return q.label; }) : [];
-  exq.forEach(function (l) { if (head.indexOf(l) < 0) { head.push(l); added.push(l); } });
-  ids.forEach(function (id) { var h = HERO_NAMES[id] || id; if (head.indexOf(h) < 0) { head.push(h); added.push(h); } });
-  if (added.length) sh.getRange(1, head.length - added.length + 1, 1, added.length).setValues([added]);
-  var row = head.map(function () { return ''; });
-  var base = [key, cfg.title || '', when, ans['プレイヤー名'], ans['所属同盟'], ans['参加可能時間'], ans['大溶鉱炉'], ans['総力'],
-    ans['兵士(盾)'], ans['兵士(槍)'], ans['兵士(弓)'], ans['ひとこと']];
-  base.forEach(function (v, i) { row[i] = i === 2 ? v : cell_(v); });
-  ids.forEach(function (id) { row[head.indexOf(HERO_NAMES[id] || id)] = heroText_(hs[id]); });
+  var vals = { 'キー': key, 'アンケート': cfg.title || '', '回答日時': when };
+  ['プレイヤー名', '所属同盟', '参加可能時間', '途中参加の時刻', '大溶鉱炉', '総力', '兵士(盾)', '兵士(槍)', '兵士(弓)', 'ひとこと']
+    .forEach(function (k) { vals[k] = cell_(ans[k] || ''); });
   var xa = ans['追加'] || {};
-  exq.forEach(function (l) { row[head.indexOf(l)] = cell_(xa[l] || ''); });
+  ((cfg.extra && cfg.extra.items) || []).forEach(function (q) { vals[q.label] = cell_(xa[q.label] || ''); });
+  ids.forEach(function (id) { vals[HERO_NAMES[id] || id] = heroText_(hs[id]); });
+  // 列は名前で合わせる（無い列は右端に足す）
+  var added = [];
+  Object.keys(vals).forEach(function (k) { if (head.indexOf(k) < 0 && (vals[k] !== '' || VIEW_HEAD.indexOf(k) >= 0)) { head.push(k); added.push(k); } });
+  if (added.length) sh.getRange(1, head.length - added.length + 1, 1, added.length).setValues([added]);
+  var row = head.map(function (h) { return vals.hasOwnProperty(h) ? vals[h] : ''; });
   var hit = sh.getRange('A:A').createTextFinder(key).matchEntireCell(true).findNext();
   if (hit) sh.getRange(hit.getRow(), 1, 1, row.length).setValues([row]); else sh.appendRow(row);
 }

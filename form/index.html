@@ -116,6 +116,10 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
         <span class="lab"><span id="joinLab">参加可能時間</span><span class="req">必須</span></span>
         <div class="radios" id="join"></div>
       </div>
+      <div class="f" id="lateF" hidden>
+        <label class="lab" for="late">何時から参加できますか？<span class="req">必須</span></label>
+        <select id="late"><option value="">選択してください</option></select>
+      </div>
       <div class="f">
         <label class="lab" for="furnace">大溶鉱炉レベル<span class="req">必須</span></label>
         <select id="furnace"><option value="">選択してください</option></select>
@@ -182,8 +186,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130b"></script>
-<script src="heroes.js?v=20261130b"></script>
+<script src="api.js?v=20261130c"></script>
+<script src="heroes.js?v=20261130c"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -192,12 +196,12 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   var PV = (location.search.match(/[?&](sample|preview)=([a-z0-9]+)/)||[]);
   function toC(c, id){ return { API_URL:FORM_API, ID:id, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
       DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.alliances&&c.alliances.length>1)?'':(c.alliances&&c.alliances[0])||c.alliance||'-'),
-      JOIN:c.join, JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
+      JOIN:c.join, LATE:c.lateTimes||[], JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
       MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   if (PV[1]) {
     var pc=null;
     if (PV[1]==='sample') { var d=genDefaults(4); pc={ title:'【見本】12月5日SVS参加者、英雄育成アンケート', server:'4297', alliance:'GaL', alliances:['GaL'], gen:4,
-      deadline:'12月3日（木）24:00まで', joinLabel:'参加可能時間', join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],
+      deadline:'12月3日（木）24:00まで', joinLabel:'参加可能時間', join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'], lateTimes:['21:30','22:00','22:30','23:00','23:30','0:00以降','まだわからない'],
       furnace:d.furnace, troop:d.troop, heroes:d.heroes, members:[], extra:presetT11() }; }
     else { try{ pc=JSON.parse(localStorage.getItem('wos-form-preview')||'null'); }catch(e){} }
     if (!pc) return fail('プレビューの内容が見つかりません。作成ページの「回答ページをプレビュー」からもう一度開いてください。');
@@ -218,7 +222,7 @@ function start(C){
   $('joinLab').textContent = C.JOIN_LABEL || '参加可能時間';
   if (C.MEMO_HINT) { $('memoHint').textContent = C.MEMO_HINT; $('memoHint').hidden = false; }
   $('foot').textContent='WOS2026　製作者「FURUKANA」';
-  var st = { alliance:'', join:'', furnace:'', troops:{盾:'',槍:'',弓:''}, heroes:{}, extra:{} };
+  var st = { alliance:'', join:'', late:'', furnace:'', troops:{盾:'',槍:'',弓:''}, heroes:{}, extra:{} };
 
   $('title').textContent = C.TITLE;
   if (C.PREVIEW) { $('cfgWarn').textContent='これは見本（プレビュー）です。入力して「送信する」を押しても、どこにも送られません。'; $('cfgWarn').hidden=false; DRAFT='wos-form-draft:preview'; }
@@ -259,7 +263,11 @@ function start(C){
     var al=$('alliance'); al.length=1;
     C.ALLIANCES.forEach(function(a){ var o=document.createElement('option'); o.value=o.textContent=a; al.appendChild(o); });
     al.value=st.alliance||''; al.onchange=function(){ st.alliance=al.value; save(); };
-    seg($('join'), C.JOIN, function(){return st.join;}, function(v){st.join=v;});
+    function needLate(){ return !!(C.LATE&&C.LATE.length&&/途中/.test(st.join||'')); }
+    function lateSync(){ $('lateF').hidden=!needLate(); }
+    seg($('join'), C.JOIN, function(){return st.join;}, function(v){st.join=v; lateSync();});
+    var lt=$('late'); C.LATE.forEach(function(v){ var o=document.createElement('option'); o.value=o.textContent=v; lt.appendChild(o); });
+    lt.value=st.late||''; lt.onchange=function(){ st.late=lt.value; save(); }; lateSync();
     var fs=$('furnace'); C.FURNACE.forEach(function(v){ var o=document.createElement('option'); o.value=o.textContent=v; fs.appendChild(o); });
     fs.value=st.furnace; fs.onchange=function(){ st.furnace=fs.value; };
     var t = $('troops'); t.innerHTML='';
@@ -372,6 +380,7 @@ function start(C){
     if(!$('name').value.trim()) miss.push('プレイヤー名');
     if(!st.alliance) miss.push('所属同盟');
     if(!st.join) miss.push('参加可能時間');
+    else if(C.LATE.length&&/途中/.test(st.join)&&!st.late) miss.push('何時から参加できるか');
     if(!st.furnace) miss.push('大溶鉱炉レベル');
     if(!$('power').value.trim()) miss.push('総力');
     if(!st.troops.盾||!st.troops.槍||!st.troops.弓) miss.push('兵士レベル');
@@ -395,7 +404,7 @@ function start(C){
       showDone({ name:$('name').value.trim(), heroes:hp, extra:st.extra }, false); return; }
     if(!C.API_URL){ err.textContent='送信先が未設定のため送れません。管理者に連絡してください。'; err.hidden=false; return; }
     var heroes={}; H.forEach(function(h){ var v=st.heroes[h.name]; heroes[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) heroes[h.id].gear=v.g; });
-    var body={ action:'submit', id:C.ID, name:$('name').value.trim(), alliance:st.alliance, join:st.join, furnace:st.furnace,
+    var body={ action:'submit', id:C.ID, name:$('name').value.trim(), alliance:st.alliance, join:st.join, late:(C.LATE.length&&/途中/.test(st.join))?st.late:'', furnace:st.furnace,
       power:$('power').value.trim(), troops:st.troops, heroes:heroes, memo:$('memo').value.trim(), extra:st.extra };
     var btn=$('send'); btn.disabled=true; btn.textContent='送信中…';
     fetch(C.API_URL,{method:'POST',body:JSON.stringify(body)})
