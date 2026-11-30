@@ -190,8 +190,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130e"></script>
-<script src="heroes.js?v=20261130e"></script>
+<script src="api.js?v=20261130f"></script>
+<script src="heroes.js?v=20261130f"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -298,6 +298,7 @@ function start(C){
     if(EX.lead){ $('exLead').textContent=EX.lead; $('exLead').hidden=false; }
     if(EX.url){ $('exLink').href=EX.url; $('exLink').textContent=(EX.urlLabel||'リンクを開く')+' ↗'; $('exLink').hidden=false; }
     $('exAutoBtn').onclick=function(){ exAuto(true); };
+    if(!C.PREVIEW && /wos2026\.github\.io/.test(EX.url||'')){ try{ localStorage.setItem('wosFormLast', JSON.stringify({path:'/knt/form/index.html?id='+C.ID, title:C.TITLE})); }catch(e){} }
     buildExtraItems();
     exSync(); exAuto(false);
   }
