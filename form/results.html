@@ -136,8 +136,8 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130f"></script>
-<script src="heroes.js?v=20261130f"></script>
+<script src="api.js?v=20261130g"></script>
+<script src="heroes.js?v=20261130g"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -178,7 +178,7 @@ function start(C, first){
     var n=parseFloat(m[1]), u=m[2]; return n*({k:1e3,K:1e3,m:1e6,M:1e6,b:1e9,B:1e9,g:1e9,G:1e9,'万':1e4,'億':1e8}[u]||1);
   }
   function starVal(v){ return v&&v.skill>0&&typeof v.star==='number' ? v.star+(v.star<5?(v.step||0)/6:0) : -1; }
-  function starTxt(v){ return !v||v.skill===0?'':('★'+v.star+(v.star<5?'-'+(v.step||0):'')); }
+  function starTxt(v){ return !v||v.skill===0?'':('★'+v.star+(v.star<5&&typeof v.step==='number'?'-'+v.step:'')); }
   function lv5(r){ return H.filter(function(h){var v=r.heroes[h.id];return v&&v.skill===5}).length; }
   function face(h,sz,cls){ return h.icon?'<img class="face'+(cls||'')+'" src="'+h.icon+'" width="'+sz+'" height="'+sz+'" alt="">':'<span class="face ini'+(cls||'')+'" aria-hidden="true">'+esc(h.name.charAt(0))+'</span>'; }
 

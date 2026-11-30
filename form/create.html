@@ -125,6 +125,7 @@ textarea.tall{min-height:200px}
         <button class="btn sm" type="button" id="hAll">すべて選ぶ</button>
         <button class="btn sm" type="button" id="hNone">すべて外す</button>
       </div>
+      <label class="chk" style="margin:4px 0 8px"><input type="checkbox" id="noStep"> <span>「段」は聞かない（★だけ聞く）</span></label>
       <span class="hint">不要な英雄はチェックを外してください。アイコンの枠の色は兵種（青＝盾、赤＝槍、緑＝弓）です。専用装備のある英雄は、専用装備Lvも聞きます。</span>
       <div id="heroBox"></div>
     </section>
@@ -230,8 +231,8 @@ textarea.tall{min-height:200px}
   <footer>WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130f"></script>
-<script src="heroes.js?v=20261130f"></script>
+<script src="api.js?v=20261130g"></script>
+<script src="heroes.js?v=20261130g"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -354,7 +355,7 @@ textarea.tall{min-height:200px}
     $('joinLabel').value=c.joinLabel||'参加可能時間'; setLines('join',c.join); setLines('lateTimes',c.lateTimes||[]); setLines('members',c.members); $('members').oninput();
     $('memoHint').value=c.memoHint||'';
     gen=c.gen||4; renderGens(); sel={}; (c.heroes||[]).forEach(function(id){sel[id]=1}); renderHeroes();
-    setLines('furnace',c.furnace); setLines('troop',c.troop); fillClose(c.closeAt); exFill(c.extra);
+    setLines('furnace',c.furnace); setLines('troop',c.troop); fillClose(c.closeAt); exFill(c.extra); $('noStep').checked=!!c.noStep;
   }
   function topErr(m){ $('topErr').textContent=m; $('topErr').hidden=false; }
   function toLogin(){ location.href='admin.html'; }
@@ -381,7 +382,7 @@ textarea.tall{min-height:200px}
     var c=closeInfo();
     return { title:$('title').value.trim(), server:$('server').value.trim(), alliance:$('alliance').value.trim(), alliances:lines('allies'), allianceOther:$('allyOther').checked, lead:$('lead').value.trim(),
       gen:gen, closeAt:c.closeAt, deadline:c.deadline, joinLabel:$('joinLabel').value.trim()||'参加可能時間', join:lines('join'), lateTimes:lines('lateTimes'),
-      furnace:lines('furnace'), troop:lines('troop'), members:lines('members'), memoHint:$('memoHint').value.trim(), publicResults:true, extra:exConfig(),
+      furnace:lines('furnace'), troop:lines('troop'), members:lines('members'), memoHint:$('memoHint').value.trim(), publicResults:true, noStep:$('noStep').checked, extra:exConfig(),
       heroes:HERO_DB.filter(function(h){return h.gen<=gen&&sel[h.id]}).sort(function(a,b){return (b.gen||0)-(a.gen||0)}).map(function(h){return h.id}) };
   }
   $('form').addEventListener('submit', function(ev){

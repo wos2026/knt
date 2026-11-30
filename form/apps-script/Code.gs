@@ -282,6 +282,7 @@ function cleanConfig_(c) {
     members: list(c.members, 30, MAX_MEMBERS),
     memoHint: str(c.memoHint, 80),
     publicResults: !!c.publicResults,
+    noStep: !!c.noStep,
     extra: cleanExtra_(c.extra, str, list)
   };
   if (!out.alliances.length && out.alliance) out.alliances = [out.alliance];
@@ -391,6 +392,7 @@ function submit_(r) {
     if (sk === 0) { heroes[hid] = { skill: 0 }; return; }
     var o = { skill: sk, star: clamp_(v.star, 0, 5), step: clamp_(v.step, 0, 5) };
     if (o.star === 5) o.step = 0;
+    if (cfg.noStep) delete o.step;
     if (v.gear != null && v.gear !== '') o.gear = clamp_(v.gear, 0, 10);
     heroes[hid] = o;
   });
@@ -438,7 +440,7 @@ function cell_(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? 
 function heroText_(v) {
   if (!v) return '';
   if (v.skill === 0) return '未所持';
-  var t = 'Lv' + v.skill + ' ★' + v.star + (v.star < 5 ? '-' + v.step + '段' : '');
+  var t = 'Lv' + v.skill + ' ★' + v.star + (v.star < 5 && typeof v.step === 'number' ? '-' + v.step + '段' : '');
   if (typeof v.gear === 'number') t += ' 専' + (v.gear ? 'Lv' + v.gear : 'なし');
   return t;
 }

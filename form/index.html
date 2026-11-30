@@ -190,8 +190,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130f"></script>
-<script src="heroes.js?v=20261130f"></script>
+<script src="api.js?v=20261130g"></script>
+<script src="heroes.js?v=20261130g"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -200,7 +200,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   var PV = (location.search.match(/[?&](sample|preview)=([a-z0-9]+)/)||[]);
   function toC(c, id){ return { API_URL:FORM_API, ID:id, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
       DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.allianceOther||(c.alliances&&c.alliances.length>1))?'':(c.alliances&&c.alliances[0])||c.alliance||'-'), ALLY_OTHER:!!c.allianceOther,
-      JOIN:c.join, LATE:c.lateTimes||[], JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
+      JOIN:c.join, LATE:c.lateTimes||[], JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10, NO_STEP:!!c.noStep,
       MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   if (PV[1]) {
     var pc=null;
@@ -356,7 +356,7 @@ function start(C){
   }
   function hv(n){ return st.heroes[n] || (st.heroes[n] = {}); }
   var GEAR={}; H.forEach(function(h){ if(h.gear) GEAR[h.name]=1; });
-  function done(v,name){ return v && (v.s===0 || (v.s>=1 && typeof v.r==='number' && (v.r===5 || typeof v.d==='number') && (!GEAR[name] || typeof v.g==='number'))); }
+  function done(v,name){ return v && (v.s===0 || (v.s>=1 && typeof v.r==='number' && (v.r===5 || C.NO_STEP || typeof v.d==='number') && (!GEAR[name] || typeof v.g==='number'))); }
   function chips(box, vals, label, cur, on){
     vals.forEach(function(n){
       var b=document.createElement('button'); b.type='button'; b.textContent=label(n);
@@ -378,14 +378,14 @@ function start(C){
         d.innerHTML='<div class="nm">'+(h.icon?'<img class="face" src="'+h.icon+'" width="44" height="44" alt="">':'<span class="face ini" aria-hidden="true">'+h.name.charAt(0)+'</span>')+'<span class="ty '+h.type+'">'+h.type+'</span><span></span></div>'+
           '<div class="rowl"><span>右上遠征<br>スキル</span><div class="lv sk"></div></div>'+
           '<div class="rowl need-own"><span>★</span><div class="lv st rs"></div></div>'+
-          '<div class="rowl need-own step"><span>段</span><div class="lv st ds"></div></div>'+
+          (C.NO_STEP?'':'<div class="rowl need-own step"><span>段</span><div class="lv st ds"></div></div>')+
           (h.gear?'<div class="rowl need-own"><label>専用<br>装備</label><select class="gs"><option value="">選択してください</option></select></div>':'');
         d.querySelector('.nm span:last-child').textContent=h.name;
         function sync(){ d.classList.toggle('off', v.s===0); d.classList.toggle('max', v.r===5);
           if(done(v,h.name)) d.classList.remove('miss'); save(); }
         chips(d.querySelector('.sk'),[0,1,2,3,4,5],function(n){return n===0?'未所持':'Lv'+n;},v.s,function(n){v.s=n;sync();});
         chips(d.querySelector('.rs'),[0,1,2,3,4,5],function(n){return '★'+n;},v.r,function(n){v.r=n; if(n===5) v.d=0; sync();});
-        chips(d.querySelector('.ds'),[0,1,2,3,4,5],function(n){return n+'段';},v.d,function(n){v.d=n;sync();});
+        if(!C.NO_STEP) chips(d.querySelector('.ds'),[0,1,2,3,4,5],function(n){return n+'段';},v.d,function(n){v.d=n;sync();});
         if(h.gear){ var gl=[]; for(var gi=0; gi<=(C.GEAR_MAX||10); gi++) gl.push(gi);
           var gs=d.querySelector('.gs'), gid='gear-'+h.id; gs.id=gid; gs.previousElementSibling.htmlFor=gid;
           gl.forEach(function(n){ var o=document.createElement('option'); o.value=n; o.textContent=n===0?'なし':'Lv'+n; gs.appendChild(o); });
@@ -436,10 +436,10 @@ function start(C){
       var first=document.querySelector('.hero.miss'); if(!$('name').value.trim()) ($('nameSel').hidden||$('nameSel').value===OTHER?$('name'):$('nameSel')).focus(); else if(first&&miss.length===1) first.scrollIntoView({behavior:'smooth',block:'center'});
       return; }
     if(isClosed()){ closeForm(); return; }
-    if(C.PREVIEW){ var hp={}; H.forEach(function(h){ var v=st.heroes[h.name]; hp[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) hp[h.id].gear=v.g; });
+    if(C.PREVIEW){ var hp={}; H.forEach(function(h){ var v=st.heroes[h.name]; hp[h.id]= v.s===0 ? {skill:0} : (C.NO_STEP?{skill:v.s, star:v.r}:{skill:v.s, star:v.r, step:v.r===5?0:v.d}); if(v.s!==0 && h.gear) hp[h.id].gear=v.g; });
       showDone({ name:$('name').value.trim(), heroes:hp, extra:st.extra }, false); return; }
     if(!C.API_URL){ err.textContent='送信先が未設定のため送れません。管理者に連絡してください。'; err.hidden=false; return; }
-    var heroes={}; H.forEach(function(h){ var v=st.heroes[h.name]; heroes[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) heroes[h.id].gear=v.g; });
+    var heroes={}; H.forEach(function(h){ var v=st.heroes[h.name]; heroes[h.id]= v.s===0 ? {skill:0} : (C.NO_STEP?{skill:v.s, star:v.r}:{skill:v.s, star:v.r, step:v.r===5?0:v.d}); if(v.s!==0 && h.gear) heroes[h.id].gear=v.g; });
     var body={ action:'submit', id:C.ID, name:$('name').value.trim(), alliance:st.alliance, join:st.join, late:(C.LATE.length&&/途中/.test(st.join))?st.late:'', furnace:st.furnace,
       power:$('power').value.trim(), troops:st.troops, heroes:heroes, memo:$('memo').value.trim(), extra:st.extra };
     var btn=$('send'); btn.disabled=true; btn.textContent='送信中…';
@@ -461,7 +461,7 @@ function start(C){
     if(EX){ var sk=exSkip(); EX.items.forEach(function(q,i){ if(sk&&i>0) return; var v=b.extra[q.label]; v=Array.isArray(v)?v.join('・'):String(v||''); if(!v) return;
       var d=document.createElement('div'); d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=q.label; d.lastChild.textContent=v; s.appendChild(d); }); }
     H.forEach(function(h){ var v=b.heroes[h.id]; var d=document.createElement('div');
-      d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=h.name; d.lastChild.textContent=v.skill===0?'未所持':'Lv'+v.skill+' / ★'+v.star+(v.star<5?'-'+v.step:'')+(typeof v.gear==='number'?' / 専'+(v.gear?'Lv'+v.gear:'なし'):''); s.appendChild(d); });
+      d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=h.name; d.lastChild.textContent=v.skill===0?'未所持':'Lv'+v.skill+' / ★'+v.star+(v.star<5&&typeof v.step==='number'?'-'+v.step:'')+(typeof v.gear==='number'?' / 専'+(v.gear?'Lv'+v.gear:'なし'):''); s.appendChild(d); });
     window.scrollTo({top:0,behavior:'smooth'});
   }
   $('again').onclick=function(){ if(isClosed()){ closeForm(); return; } $('done').hidden=true; $('form').hidden=false; window.scrollTo({top:0}); };
