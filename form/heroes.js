@@ -82,11 +82,10 @@ function presetT11() {
         {label:'T11（兵士）の状況', type:'select', required:true, options:['解放済み','研究中','まだ始めていない']},
         {label:'戦争学園の今のレベル', type:'select', required:true, options:WAR_LV, hint:'計算機の「1 建物とバッグ」→「戦争学園の今のレベル」と同じ'},
         {label:'12月5日までに研究が間に合う？', type:'select', required:true, options:['目標日までに間に合う','加速が足りない','研究が残っていない'], hint:'計算機「5 目標日」の「研究時間（加速込み）」の下の表示'},
-        {label:'足りない加速', type:'text', options:[], hint:'「加速があと ○日○時間 足りない」の ○日○時間（間に合う人は空欄）'},
-        {label:'足りない火晶微粒子', type:'number', options:[], hint:'計算機「足りない火晶微粒子」の数字（足りていれば 0）'},
-        {label:'火晶交換は1日200回以内でOK？', type:'select', options:['上限200回内でOK','上限200回を超える','足りています'], hint:'「5 目標日」の「1日あたりの微粒子」の下の表示'},
-        {label:'足りない火晶', type:'number', options:[], hint:'計算機「足りない火晶」の数字（足りていれば 0）'},
-        {label:'足りない鋼材', type:'text', options:[], hint:'計算機「足りない鋼材」の数字。例：24.17M（足りていれば 0）'},
-        {label:'足りない資源', type:'multi', options:['肉','木','石炭','鉄鉱','全部足りている'], hint:'計算機の「内訳」の表で「不足」に数字が出ているもの（OKなら足りています）'}
+        {label:'足りない加速', type:'text', required:true, options:[], hint:'「加速があと ○日○時間 足りない」の ○日○時間（間に合う人は 0）'},
+        {label:'足りない火晶微粒子', type:'number', required:true, options:[], hint:'計算機「足りない火晶微粒子」の数字（足りていれば 0）'},
+        {label:'足りない火晶', type:'number', required:true, options:[], hint:'計算機「足りない火晶」の数字（足りていれば 0）'},
+        {label:'足りない鋼材', type:'text', required:true, options:[], hint:'計算機「足りない鋼材」の数字。例：24.17M（足りていれば 0）'},
+        {label:'足りない資源', type:'multi', required:true, options:['肉','木','石炭','鉄鉱','全部足りている'], hint:'計算機の「内訳」の表で「不足」に数字が出ているもの（OKなら足りています）'}
       ]};
 }

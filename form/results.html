@@ -136,8 +136,8 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130"></script>
-<script src="heroes.js?v=20261130"></script>
+<script src="api.js?v=20261130b"></script>
+<script src="heroes.js?v=20261130b"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -152,7 +152,7 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
   function toC(c){ return { TITLE:c.title, DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'],
     JOIN:c.join, JOIN_LABEL:c.joinLabel||'参加', FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   function fail(m){ $('meta').textContent=''; $('err').textContent=m; $('err').hidden=false; }
-  if(DEMO && !SID && /[?&]sample=t11/.test(location.search)){ var d5=genDefaults(5); start(toC({title:'【見本】12月5日SVS参加者、英雄育成アンケート',deadline:'12月3日（木）24:00まで',join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],joinLabel:'参加可能時間',furnace:d5.furnace,troop:d5.troop,heroes:d5.heroes,alliance:'GaL',server:'4297',extra:presetT11()}), null); return; }
+  if(DEMO && !SID && /[?&]sample=t11/.test(location.search)){ var d5=genDefaults(4); start(toC({title:'【見本】12月5日SVS参加者、英雄育成アンケート',deadline:'12月3日（木）24:00まで',join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],joinLabel:'参加可能時間',furnace:d5.furnace,troop:d5.troop,heroes:d5.heroes,alliance:'GaL',server:'4297',extra:presetT11()}), null); return; }
   if(DEMO && !SID){ var d=genDefaults(4); start(toC({title:'サンプル集計',deadline:'',join:['21時開始から参加','21時途中から参加','23時開始から参加','23時途中から参加','不参加'],joinLabel:'参加可能時間',furnace:d.furnace,troop:d.troop,heroes:d.heroes,alliance:'KNT',server:'4148'}), null); return; }
   if(!FORM_API) return fail('保存先が未設定です（管理者の設定待ち）。');
   if(!SID) return fail('集計のリンクが正しくありません。');

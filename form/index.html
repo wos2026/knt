@@ -182,8 +182,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130"></script>
-<script src="heroes.js?v=20261130"></script>
+<script src="api.js?v=20261130b"></script>
+<script src="heroes.js?v=20261130b"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -196,7 +196,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
       MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   if (PV[1]) {
     var pc=null;
-    if (PV[1]==='sample') { var d=genDefaults(5); pc={ title:'【見本】12月5日SVS参加者、英雄育成アンケート', server:'4297', alliance:'GaL', alliances:['GaL'], gen:5,
+    if (PV[1]==='sample') { var d=genDefaults(4); pc={ title:'【見本】12月5日SVS参加者、英雄育成アンケート', server:'4297', alliance:'GaL', alliances:['GaL'], gen:4,
       deadline:'12月3日（木）24:00まで', joinLabel:'参加可能時間', join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],
       furnace:d.furnace, troop:d.troop, heroes:d.heroes, members:[], extra:presetT11() }; }
     else { try{ pc=JSON.parse(localStorage.getItem('wos-form-preview')||'null'); }catch(e){} }
