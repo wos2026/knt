@@ -267,7 +267,8 @@ function cleanConfig_(c) {
     title: str(c.title, 80),
     server: str(c.server, 20),
     alliance: str(c.alliance, 20),
-    alliances: list(c.alliances, 20, MAX_OPTIONS),
+    alliances: list(c.alliances, 30, 30),
+    allianceOther: !!c.allianceOther,
     gen: Math.min(6, Math.max(2, Number(c.gen) || 2)),
     lead: str(c.lead, 200),
     deadline: str(c.deadline, 40),
@@ -379,8 +380,9 @@ function submit_(r) {
   var cfg = s.config, t = r.troops || {}, heroes = {};
   var als = (cfg.alliances && cfg.alliances.length) ? cfg.alliances : [cfg.alliance];
   var ally = str(r.alliance, 30);
-  if (als.length > 1 && als.indexOf(ally) < 0) return { ok: false, error: '所属同盟を選んでください' };
-  if (als.length <= 1) ally = als[0] || '';
+  if (cfg.allianceOther) { if (!ally) return { ok: false, error: '所属同盟を選んでください' }; }
+  else if (als.length > 1 && als.indexOf(ally) < 0) return { ok: false, error: '所属同盟を選んでください' };
+  else if (als.length <= 1) ally = als[0] || '';
   var allowed = {}; cfg.heroes.forEach(function (h) { allowed[h] = 1; });
   Object.keys(r.heroes || {}).forEach(function (hid) {
     if (!allowed[hid]) return;

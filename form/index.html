@@ -113,6 +113,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
       <div class="f" id="allianceF">
         <label class="lab" for="alliance">所属同盟<span class="req">必須</span></label>
         <select id="alliance"><option value="">選択してください</option></select>
+        <input type="text" id="allyIn" maxlength="30" placeholder="同盟名を入力（例：[ABC]同盟名）" hidden style="margin-top:6px">
       </div>
       <div class="f">
         <span class="lab"><span id="joinLab">参加可能時間</span><span class="req">必須</span></span>
@@ -189,8 +190,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130d"></script>
-<script src="heroes.js?v=20261130d"></script>
+<script src="api.js?v=20261130e"></script>
+<script src="heroes.js?v=20261130e"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -198,7 +199,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   function fail(m){ $('title').textContent='アンケート'; $('loadErr').textContent=m; $('loadErr').hidden=false; }
   var PV = (location.search.match(/[?&](sample|preview)=([a-z0-9]+)/)||[]);
   function toC(c, id){ return { API_URL:FORM_API, ID:id, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
-      DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.alliances&&c.alliances.length>1)?'':(c.alliances&&c.alliances[0])||c.alliance||'-'),
+      DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.allianceOther||(c.alliances&&c.alliances.length>1))?'':(c.alliances&&c.alliances[0])||c.alliance||'-'), ALLY_OTHER:!!c.allianceOther,
       JOIN:c.join, LATE:c.lateTimes||[], JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
       MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   if (PV[1]) {
@@ -265,7 +266,12 @@ function start(C){
     if(C.ALLIANCE_FIXED){ st.alliance=C.ALLIANCE_FIXED; $('allianceF').hidden=true; }
     var al=$('alliance'); al.length=1;
     C.ALLIANCES.forEach(function(a){ var o=document.createElement('option'); o.value=o.textContent=a; al.appendChild(o); });
-    al.value=st.alliance||''; al.onchange=function(){ st.alliance=al.value; save(); };
+    var AO='その他（手入力）', ai=$('allyIn');
+    if(C.ALLY_OTHER){ var o=document.createElement('option'); o.value=o.textContent=AO; al.appendChild(o); }
+    var known=C.ALLIANCES.indexOf(st.alliance)>=0;
+    al.value=!st.alliance?'':known?st.alliance:(C.ALLY_OTHER?AO:''); ai.value=(!known&&C.ALLY_OTHER)?(st.alliance||''):''; ai.hidden=al.value!==AO;
+    al.onchange=function(){ if(al.value===AO){ ai.hidden=false; st.alliance=ai.value.trim(); ai.focus(); } else { ai.hidden=true; st.alliance=al.value; } save(); };
+    ai.oninput=function(){ st.alliance=ai.value.trim(); save(); };
     function needLate(){ return !!(C.LATE&&C.LATE.length&&/途中/.test(st.join||'')); }
     function lateSync(){ $('lateF').hidden=!needLate(); }
     seg($('join'), C.JOIN, function(){return st.join;}, function(v){st.join=v; lateSync();});
