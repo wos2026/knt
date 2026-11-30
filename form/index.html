@@ -69,6 +69,8 @@ select:focus{outline:2px solid var(--ice);border-color:var(--accent)}
 .howto .note{font-weight:700}
 .exq .lab .opt{margin-left:6px;font-size:11px;font-weight:700;color:var(--muted)}
 .exlead{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--muted);white-space:pre-line}
+.exauto{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;margin:0 0 14px;font-weight:700}
+.exauto .btn{margin-top:6px}
 .exlink{display:inline-flex;margin:0 0 14px;text-decoration:none}
 .seg.multi button[aria-pressed=true]::before{content:"✓ "}
 .f.exq.skip{display:none}
@@ -140,6 +142,7 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
       <h2 id="exTitle"></h2>
       <p class="exlead" id="exLead" hidden></p>
       <a class="btn exlink" id="exLink" target="_blank" rel="noopener" hidden></a>
+      <div class="exauto" id="exAuto" hidden><span id="exAutoMsg"></span> <button class="btn sm" type="button" id="exAutoBtn">計算機の結果を入れ直す</button></div>
       <div id="exItems"></div>
     </section>
 
@@ -186,8 +189,8 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130c"></script>
-<script src="heroes.js?v=20261130c"></script>
+<script src="api.js?v=20261130d"></script>
+<script src="heroes.js?v=20261130d"></script>
 <script>
 (function(){
   var $ = function(id){ return document.getElementById(id); };
@@ -288,6 +291,11 @@ function start(C){
     $('extraBox').hidden=false; $('exTitle').textContent=EX.title||'追加の質問';
     if(EX.lead){ $('exLead').textContent=EX.lead; $('exLead').hidden=false; }
     if(EX.url){ $('exLink').href=EX.url; $('exLink').textContent=(EX.urlLabel||'リンクを開く')+' ↗'; $('exLink').hidden=false; }
+    $('exAutoBtn').onclick=function(){ exAuto(true); };
+    buildExtraItems();
+    exSync(); exAuto(false);
+  }
+  function buildExtraItems(){
     var box=$('exItems'); box.innerHTML='';
     EX.items.forEach(function(q,i){
       var d=document.createElement('div'); d.className='f exq'; var id='ex-'+i;
@@ -317,6 +325,27 @@ function start(C){
       box.appendChild(d);
     });
     exSync();
+  }
+  /* 戦争学園 計算機（同じサイト）の計算結果を自動で入れる */
+  function calcResult(){ try{ var r=JSON.parse(localStorage.getItem('warAcademyResult')||'null'); return r&&r.v===1?r:null; }catch(e){ return null; } }
+  var AUTO=[[/T11.*状況/,'t11'],[/戦争学園.*レベル/,'level'],[/間に合う/,'inTime'],[/足りない加速/,'lack'],[/火晶微粒子/,'shard'],[/足りない火晶$/,'fc'],[/鋼材/,'steel'],[/足りない資源/,'res']];
+  function exAuto(force){
+    if(!EX) return; var r=calcResult(); if(!r) return;
+    var n=0;
+    EX.items.forEach(function(q){
+      var m=AUTO.filter(function(a){return a[0].test(q.label)})[0]; if(!m) return;
+      var v=r[m[1]]; if(v==null||v==='') return;
+      var cur=st.extra[q.label]; if(!force && (Array.isArray(cur)?cur.length:String(cur||'').trim())) return;
+      if(q.type==='multi'){ v=(Array.isArray(v)?v:[v]).filter(function(x){return q.options.indexOf(x)>=0}); if(!v.length) return; }
+      else if(q.type==='select'){ if(q.options.indexOf(v)<0) return; }
+      else v=String(v);
+      st.extra[q.label]=v; n++;
+    });
+    var d=new Date(r.savedAt), ds=(d.getMonth()+1)+'/'+d.getDate()+' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
+    var g=r.goalAt?new Date(r.goalAt):null, gs=g&&!isNaN(g)?'・目標日 '+(g.getMonth()+1)+'/'+g.getDate()+' '+g.getHours()+':'+String(g.getMinutes()).padStart(2,'0'):'・目標日が未設定なので「間に合うか」は入っていません';
+    $('exAuto').hidden=false;
+    $('exAutoMsg').textContent='戦争学園 計算機の結果（'+ds+' 計算'+gs+'）を自動で入れました。違っていたら直してください。';
+    if(n||force){ var y=window.scrollY; buildExtraItems(); window.scrollTo(0,y); save(); }
   }
   function hv(n){ return st.heroes[n] || (st.heroes[n] = {}); }
   var GEAR={}; H.forEach(function(h){ if(h.gear) GEAR[h.name]=1; });
@@ -431,6 +460,9 @@ function start(C){
   $('again').onclick=function(){ if(isClosed()){ closeForm(); return; } $('done').hidden=true; $('form').hidden=false; window.scrollTo({top:0}); };
 
   load(); buildName(); buildTop(); buildExtra(); buildHeroes(); prog();
+  // 計算機を別タブで使って戻ってきたときにも、空欄に入れる
+  window.addEventListener('storage', function(e){ if(e.key==='warAcademyResult') exAuto(false); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) exAuto(false); });
 }
 })();
 </script>
