@@ -136,8 +136,8 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
   <footer id="foot">WOS2026　製作者「FURUKANA」</footer>
 </div>
 
-<script src="api.js?v=20261130g"></script>
-<script src="heroes.js?v=20261130g"></script>
+<script src="api.js?v=20261201a"></script>
+<script src="heroes.js?v=20261201a"></script>
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
@@ -273,6 +273,7 @@ function start(C, first){
     box.hidden=false; $('missN').textContent=m.length+'人';
     $('missList').innerHTML = m.length ? m.map(function(n){return '<span>'+esc(n)+'</span>'}).join('') : '<em>全員回答済みです</em>';
   }
+  var exSort={k:0,d:1};
   function extra(){
     var EX=C.EXTRA; if(!EX||!EX.items||!EX.items.length){ $('exBox').hidden=true; return; }
     $('exBox').hidden=false; $('exT').textContent=EX.title||'追加の質問';
@@ -285,10 +286,28 @@ function start(C, first){
       var opts=q.options.length>8?q.options.filter(function(o){return c[o]}):q.options;
       return '<div><div class="q">'+esc(q.label)+'</div><div class="opts">'+opts.map(function(o){return '<span>'+esc(o)+'<b>'+(c[o]||0)+'</b></span>'}).join('')+(none?'<span>未回答<b>'+none+'</b></span>':'')+(!opts.length&&!none?'<span>—</span>':'')+'</div></div>';
     }).join('');
-    var f=EX.items[0], ord=f.options||[];
-    var list=rows.slice().sort(function(a,b){ var x=ord.indexOf(av(a,f.label)), y=ord.indexOf(av(b,f.label)); x=x<0?99:x; y=y<0?99:y; return x-y || String(a['プレイヤー名']).localeCompare(String(b['プレイヤー名']),'ja'); });
-    $('exTbl').innerHTML='<thead><tr><th>名前</th>'+EX.items.map(function(q){return '<th>'+esc(q.label)+'</th>'}).join('')+'</tr></thead><tbody>'+
+    // 並べ替え：見出しをタップ。数字（82,104 / 24.17M / 878日5時間）は数として、選択肢は選択肢の順で比べる
+    var num=function(v){ v=String(v||'').replace(/,/g,'').trim(); if(!v) return null;
+      var d=v.match(/(\d+(?:\.\d+)?)日/), h=v.match(/(\d+(?:\.\d+)?)時間/), mi=v.match(/(\d+(?:\.\d+)?)分/);
+      if(d||h||mi) return (d?+d[1]*1440:0)+(h?+h[1]*60:0)+(mi?+mi[1]:0);
+      var m=v.match(/^(\d+(?:\.\d+)?)\s*([KkMmBb])?$/); if(!m) return null;
+      return +m[1]*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1); };
+    var key=function(r,i){ if(i<0) return String(r['プレイヤー名']||''); var q=EX.items[i], v=av(r,q.label);
+      if(!v) return null;
+      if(q.type==='select'){ var k=q.options.indexOf(v); return k<0?null:k; }
+      var n=num(v); return n==null?(q.type==='number'?null:v):n; };
+    var sk=exSort.k, sd=exSort.d;
+    var list=rows.slice().sort(function(a,b){
+      var x=key(a,sk), y=key(b,sk);
+      if(x==null&&y==null) return String(a['プレイヤー名']).localeCompare(String(b['プレイヤー名']),'ja');
+      if(x==null) return 1; if(y==null) return -1;   // 空欄・不明は常に下
+      var c=(typeof x==='number'&&typeof y==='number')?x-y:String(x).localeCompare(String(y),'ja');
+      return c*sd || String(a['プレイヤー名']).localeCompare(String(b['プレイヤー名']),'ja'); });
+    var arrow=function(i){ return sk===i?(sd<0?' ▼':' ▲'):''; };
+    $('exTbl').innerHTML='<thead><tr><th data-i="-1"'+(sk===-1?' class="on"':'')+'>名前'+arrow(-1)+'</th>'+EX.items.map(function(q,i){return '<th data-i="'+i+'"'+(sk===i?' class="on"':'')+'>'+esc(q.label)+arrow(i)+'</th>'}).join('')+'</tr></thead><tbody>'+
       list.map(function(r){ return '<tr><th>'+esc(r['プレイヤー名'])+'</th>'+EX.items.map(function(q,i){var v=av(r,q.label); if(!v&&i&&skipped(r)) return '<td></td>'; return '<td'+(q.type==='number'?' class="n"':'')+'>'+(v?esc(v):'—')+'</td>'}).join('')+'</tr>'; }).join('')+'</tbody>';
+    [].forEach.call($('exTbl').querySelectorAll('thead th'),function(t){ t.onclick=function(){ var i=+t.dataset.i;
+      if(exSort.k===i) exSort.d*=-1; else { exSort.k=i; var q=EX.items[i]; exSort.d=(i<0||(q&&q.type==='select'))?1:-1; } extra(); }; });
   }
   function memos(){
     var m=rows.filter(function(r){return r['ひとこと']});
