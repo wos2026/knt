@@ -152,6 +152,7 @@ select,input[type=password],input[type=text]{font:inherit;font-size:16px;padding
   function toC(c){ return { TITLE:c.title, DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'],
     JOIN:c.join, JOIN_LABEL:c.joinLabel||'参加', FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
   function fail(m){ $('meta').textContent=''; $('err').textContent=m; $('err').hidden=false; }
+  if(DEMO && !SID && /[?&]sample=t11/.test(location.search)){ var d5=genDefaults(5); start(toC({title:'【見本】12月5日SVS参加者、英雄育成アンケート',deadline:'12月3日（木）24:00まで',join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],joinLabel:'参加可能時間',furnace:d5.furnace,troop:d5.troop,heroes:d5.heroes,alliance:'GaL',server:'4297',extra:presetT11()}), null); return; }
   if(DEMO && !SID){ var d=genDefaults(4); start(toC({title:'サンプル集計',deadline:'',join:['21時開始から参加','21時途中から参加','23時開始から参加','23時途中から参加','不参加'],joinLabel:'参加可能時間',furnace:d.furnace,troop:d.troop,heroes:d.heroes,alliance:'KNT',server:'4148'}), null); return; }
   if(!FORM_API) return fail('保存先が未設定です（管理者の設定待ち）。');
   if(!SID) return fail('集計のリンクが正しくありません。');
@@ -315,7 +316,14 @@ function start(C, first){
     return names.map(function(n,i){var hs={}; H.forEach(function(h){
       if(rnd()<0.12){hs[h.id]={skill:0};return}
       var s=1+Math.floor(rnd()*5), st=Math.min(5,Math.floor(rnd()*6)); hs[h.id]={skill:s,star:st,step:st<5?Math.floor(rnd()*6):0}; if(h.gear) hs[h.id].gear=Math.floor(rnd()*11);});
-      return {'回答日時':'2026/11/0'+(i+1)+' 21:00','プレイヤー名':n,'所属同盟':C.ALLIANCES[i%3],'参加可能時間':C.JOIN[i%C.JOIN.length],'大溶鉱炉':C.FURNACE[i%C.FURNACE.length],'総力':(80+rnd()*120).toFixed(1)+'M','兵士(盾)':C.TROOP[1],'兵士(槍)':C.TROOP[2],'兵士(弓)':C.TROOP[2],'ひとこと':i===0?'サンプルのひとこと':'',heroes:hs}});
+      var ex=null; if(C.EXTRA){ var S=[
+        {'T11（兵士）の状況':'解放済み'},
+        {'T11（兵士）の状況':'研究中','戦争学園の今のレベル':'FC4-2','12月5日までに研究が間に合う？':'目標日までに間に合う','足りない加速':'','足りない火晶微粒子':'0','火晶交換は1日200回以内でOK？':'足りています','足りない火晶':'0','足りない鋼材':'0','足りない資源':'全部足りている'},
+        {'T11（兵士）の状況':'研究中','戦争学園の今のレベル':'FC3-4','12月5日までに研究が間に合う？':'加速が足りない','足りない加速':'6日12時間','足りない火晶微粒子':'8,420','火晶交換は1日200回以内でOK？':'上限200回内でOK','足りない火晶':'6,480','足りない鋼材':'1.85M','足りない資源':'石炭'},
+        {'T11（兵士）の状況':'まだ始めていない','戦争学園の今のレベル':'FC2-1','12月5日までに研究が間に合う？':'加速が足りない','足りない加速':'210日5時間','足りない火晶微粒子':'82,104','火晶交換は1日200回以内でOK？':'上限200回を超える','足りない火晶':'65,430','足りない鋼材':'24.17M','足りない資源':'肉・木・石炭'},
+        {'T11（兵士）の状況':'解放済み'},
+        {'T11（兵士）の状況':'研究中','戦争学園の今のレベル':'FC5','12月5日までに研究が間に合う？':'加速が足りない','足りない加速':'2日3時間','足りない火晶微粒子':'1,200','火晶交換は1日200回以内でOK？':'上限200回内でOK','足りない火晶':'930','足りない鋼材':'0.42M','足りない資源':'全部足りている'}][i%6]; ex={}; C.EXTRA.items.forEach(function(q){ ex[q.label]=S[q.label]||''; }); }
+      return {'追加':ex,'回答日時':'2026/11/0'+(i+1)+' 21:00','プレイヤー名':n,'所属同盟':C.ALLIANCES[i%3],'参加可能時間':C.JOIN[i%C.JOIN.length],'大溶鉱炉':C.FURNACE[i%C.FURNACE.length],'総力':(80+rnd()*120).toFixed(1)+'M','兵士(盾)':C.TROOP[1],'兵士(槍)':C.TROOP[2],'兵士(弓)':C.TROOP[2],'ひとこと':i===0?'サンプルのひとこと':'',heroes:hs}});
   }
   if(first) handle(first); else load();
 }

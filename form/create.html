@@ -49,7 +49,9 @@ textarea.tall{min-height:200px}
 .chk input{width:18px;height:18px;margin-top:2px;accent-color:var(--accent);flex:none}
 .cnt{font-family:var(--f-num);font-size:12px;color:var(--muted)}
 .bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 calc(8px + env(safe-area-inset-bottom,0px))}
-.bar .btn.pri{width:100%;justify-content:center;font-size:16px;padding:13px}
+.bar{display:flex;gap:8px}
+.bar .btn{justify-content:center;font-size:14px;padding:13px;flex:none}
+.bar .btn.pri{flex:1;width:auto;font-size:16px}
 .out{display:flex;flex-direction:column;gap:12px}
 .link{display:flex;flex-direction:column;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .link b{font-size:13px}
@@ -206,7 +208,7 @@ textarea.tall{min-height:200px}
     </section>
 
     <div class="notice" id="err" hidden></div>
-    <div class="bar"><button class="btn pri" type="submit" id="send">アンケートを作成する</button></div>
+    <div class="bar"><button class="btn" type="button" id="pv">回答ページをプレビュー</button><button class="btn pri" type="submit" id="send">アンケートを作成する</button></div>
   </form>
 
   <section class="card out" id="out" hidden>
@@ -293,7 +295,6 @@ textarea.tall{min-height:200px}
   /* --- 追加の質問 --- */
   var exItems=[];
   var EX_TYPES=[['select','選択（1つ）'],['multi','選択（複数OK）'],['number','数字'],['text','文章']];
-  var WAR_LV=['FC1','FC1-1','FC1-2','FC1-3','FC1-4','FC2','FC2-1','FC2-2','FC2-3','FC2-4','FC3','FC3-1','FC3-2','FC3-3','FC3-4','FC4','FC4-1','FC4-2','FC4-3','FC4-4','FC5'];
   function exRender(){
     $('exWrap').hidden=!exItems.length && !$('exTitle').value;
     var box=$('exList'); box.innerHTML='';
@@ -324,19 +325,7 @@ textarea.tall{min-height:200px}
   $('exAdd').onclick=function(){ $('exWrap').hidden=false; if(!$('exTitle').value) $('exTitle').value='追加の質問'; exItems.push({label:'',type:'select',required:false,hint:'',options:[]}); exRender(); };
   $('exPreset').onclick=function(){
     if(exItems.length && !confirm('いまの追加の質問を、戦争学園（T11解放）の質問に置き換えますか？')) return;
-    exFill({ title:'戦争学園（T11解放）の確認', url:'https://wos2026.github.io/', urlLabel:'戦争学園 計算機を開く', skipValue:'解放済み',
-      lead:'下のボタンで「戦争学園 計算機」を開き、今の建物レベル・研究の進み具合・バッグの中身を入れてください。\n「5 目標日」で日時を12月5日（SVS当日）にすると、間に合うかどうかが表示されます。その数字を写してください。\nT11をもう解放した人は、最初の質問だけでOKです。',
-      items:[
-        {label:'T11（兵士）の状況', type:'select', required:true, options:['解放済み','研究中','まだ始めていない']},
-        {label:'戦争学園の今のレベル', type:'select', required:true, options:WAR_LV, hint:'計算機の「1 建物とバッグ」→「戦争学園の今のレベル」と同じ'},
-        {label:'12月5日までに研究が間に合う？', type:'select', required:true, options:['目標日までに間に合う','加速が足りない','研究が残っていない'], hint:'計算機「5 目標日」の「研究時間（加速込み）」の下の表示'},
-        {label:'足りない加速', type:'text', options:[], hint:'「加速があと ○日○時間 足りない」の ○日○時間（間に合う人は空欄）'},
-        {label:'足りない火晶微粒子', type:'number', options:[], hint:'計算機「足りない火晶微粒子」の数字（足りていれば 0）'},
-        {label:'火晶交換は1日200回以内でOK？', type:'select', options:['上限200回内でOK','上限200回を超える','足りています'], hint:'「5 目標日」の「1日あたりの微粒子」の下の表示'},
-        {label:'足りない火晶', type:'number', options:[], hint:'計算機「足りない火晶」の数字（足りていれば 0）'},
-        {label:'足りない鋼材', type:'text', options:[], hint:'計算機「足りない鋼材」の数字。例：24.17M（足りていれば 0）'},
-        {label:'足りない資源', type:'multi', options:['肉','木','石炭','鉄鉱','全部足りている'], hint:'計算機の「内訳」の表で「不足」に数字が出ているもの（OKなら足りています）'}
-      ]});
+    exFill(presetT11());
     $('exWrap').hidden=false; $('exList').scrollIntoView({behavior:'smooth',block:'start'});
   };
   function exConfig(){
@@ -344,6 +333,10 @@ textarea.tall{min-height:200px}
     if(!items.length) return null;
     return { title:$('exTitle').value.trim(), lead:$('exLead').value.trim(), url:$('exUrl').value.trim(), urlLabel:$('exUrlLabel').value.trim(), skipValue:$('exSkip').value.trim(), items:items };
   }
+
+  $('pv').onclick=function(){ var c=config(); if(!c.title) c.title='（タイトル未入力）'; c.deadline=c.deadline||'';
+    try{ localStorage.setItem('wos-form-preview', JSON.stringify(c)); localStorage.removeItem('wos-form-draft:preview'); }catch(e){}
+    window.open('index.html?preview=1','_blank'); };
 
   /* --- 初期値 --- */
   setLines('join',['21:00までにログインしてスタートダッシュできる','途中参加','参加できない']);

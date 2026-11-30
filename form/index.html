@@ -189,15 +189,25 @@ textarea{font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--li
   var $ = function(id){ return document.getElementById(id); };
   var SID = (location.search.match(/[?&]id=([A-Za-z0-9]{6,20})/)||[])[1];
   function fail(m){ $('title').textContent='アンケート'; $('loadErr').textContent=m; $('loadErr').hidden=false; }
+  var PV = (location.search.match(/[?&](sample|preview)=([a-z0-9]+)/)||[]);
+  function toC(c, id){ return { API_URL:FORM_API, ID:id, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
+      DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.alliances&&c.alliances.length>1)?'':(c.alliances&&c.alliances[0])||c.alliance||'-'),
+      JOIN:c.join, JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
+      MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null }; }
+  if (PV[1]) {
+    var pc=null;
+    if (PV[1]==='sample') { var d=genDefaults(5); pc={ title:'【見本】12月5日SVS参加者、英雄育成アンケート', server:'4297', alliance:'GaL', alliances:['GaL'], gen:5,
+      deadline:'12月3日（木）24:00まで', joinLabel:'参加可能時間', join:['21:00までにログインしてスタートダッシュできる','途中参加','参加できない'],
+      furnace:d.furnace, troop:d.troop, heroes:d.heroes, members:[], extra:presetT11() }; }
+    else { try{ pc=JSON.parse(localStorage.getItem('wos-form-preview')||'null'); }catch(e){} }
+    if (!pc) return fail('プレビューの内容が見つかりません。作成ページの「回答ページをプレビュー」からもう一度開いてください。');
+    var C0=toC(pc,'preview'); C0.PREVIEW=true; C0.CLOSE_AT=''; start(C0); return;
+  }
   if(!FORM_API) return fail('保存先が未設定です（管理者の設定待ち）。');
   if(!SID) return fail('アンケートのリンクが正しくありません。幹部から届いたリンクを開いてください。');
   fetch(FORM_API+'?action=config&id='+SID+'&t='+Date.now()).then(function(r){return r.json();}).then(function(j){
     if(!j.ok) throw new Error(j.error||'読み込みに失敗しました');
-    var c=j.config;
-    start({ API_URL:FORM_API, ID:SID, TITLE:c.title, LEAD:c.lead||'参加予定と、各英雄の右上の遠征スキルLv・★（段）・専用装備がどこまで育っているかを教えてください。',
-      DEADLINE:c.deadline, CLOSE_AT:c.closeAt, MEMBERS:c.members||[], ALLIANCES:(c.alliances&&c.alliances.length)?c.alliances:[c.alliance||'-'], ALLIANCE_FIXED:((c.alliances&&c.alliances.length>1)?'':(c.alliances&&c.alliances[0])||c.alliance||'-'),
-      JOIN:c.join, JOIN_LABEL:c.joinLabel, FURNACE:c.furnace, TROOP:c.troop, HEROES:heroesFromIds(c.heroes), GEAR_MAX:10,
-      MEMO_HINT:c.memoHint, SERVER:c.server, ALLIANCE:c.alliance, EXTRA:c.extra||null });
+    start(toC(j.config, SID));
   }).catch(function(e){ fail((e&&e.message&&!/fetch|network|load failed/i.test(e.message))?e.message:'読み込みに失敗しました。電波の良いところで再読み込みしてください。'); });
 
 function start(C){
@@ -211,9 +221,10 @@ function start(C){
   var st = { alliance:'', join:'', furnace:'', troops:{盾:'',槍:'',弓:''}, heroes:{}, extra:{} };
 
   $('title').textContent = C.TITLE;
+  if (C.PREVIEW) { $('cfgWarn').textContent='これは見本（プレビュー）です。入力して「送信する」を押しても、どこにも送られません。'; $('cfgWarn').hidden=false; DRAFT='wos-form-draft:preview'; }
   $('lead').textContent = C.LEAD;
   if (C.DEADLINE) { $('deadline').hidden = false; $('deadline').textContent = '締切：' + C.DEADLINE; }
-  if (!C.API_URL) $('cfgWarn').hidden = false;
+  if (!C.API_URL && !C.PREVIEW) $('cfgWarn').hidden = false;
   function isClosed(){ return !!C.CLOSE_AT && Date.now() >= new Date(C.CLOSE_AT).getTime(); }
   function closeForm(){ $('form').hidden=true; $('done').hidden=true; $('cfgWarn').hidden=true; $('closed').hidden=false; $('closedAt').textContent=C.DEADLINE||C.CLOSE_AT; }
   if (isClosed()) closeForm();
@@ -380,6 +391,8 @@ function start(C){
       var first=document.querySelector('.hero.miss'); if(!$('name').value.trim()) ($('nameSel').hidden||$('nameSel').value===OTHER?$('name'):$('nameSel')).focus(); else if(first&&miss.length===1) first.scrollIntoView({behavior:'smooth',block:'center'});
       return; }
     if(isClosed()){ closeForm(); return; }
+    if(C.PREVIEW){ var hp={}; H.forEach(function(h){ var v=st.heroes[h.name]; hp[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) hp[h.id].gear=v.g; });
+      showDone({ name:$('name').value.trim(), heroes:hp, extra:st.extra }, false); return; }
     if(!C.API_URL){ err.textContent='送信先が未設定のため送れません。管理者に連絡してください。'; err.hidden=false; return; }
     var heroes={}; H.forEach(function(h){ var v=st.heroes[h.name]; heroes[h.id]= v.s===0 ? {skill:0} : {skill:v.s, star:v.r, step:v.r===5?0:v.d}; if(v.s!==0 && h.gear) heroes[h.id].gear=v.g; });
     var body={ action:'submit', id:C.ID, name:$('name').value.trim(), alliance:st.alliance, join:st.join, furnace:st.furnace,
@@ -398,7 +411,7 @@ function start(C){
 
   function showDone(b, updated){
     $('form').hidden=true; $('done').hidden=false;
-    $('doneMsg').textContent = b.name+' さんの回答を'+(updated?'更新しました（前の回答を上書き）。':'受け付けました。');
+    $('doneMsg').textContent = C.PREVIEW ? '見本なので送信はされていません。本番では、この画面で回答内容を確認できます。' : b.name+' さんの回答を'+(updated?'更新しました（前の回答を上書き）。':'受け付けました。');
     var s=$('sum'); s.innerHTML='';
     if(EX){ var sk=exSkip(); EX.items.forEach(function(q,i){ if(sk&&i>0) return; var v=b.extra[q.label]; v=Array.isArray(v)?v.join('・'):String(v||''); if(!v) return;
       var d=document.createElement('div'); d.innerHTML='<span></span><b></b>'; d.firstChild.textContent=q.label; d.lastChild.textContent=v; s.appendChild(d); }); }
