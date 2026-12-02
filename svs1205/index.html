@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="4575サーバー 12月5日SVSの作戦・集結主・乗り手・敵国データ">
+<meta property="og:title" content="4575サーバー　12月5日SVS戦略シート">
+<meta property="og:description" content="作戦・集結主・乗り手・敵国データ">
+<title>4575サーバー　12月5日SVS戦略シート</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+/* VOICE: 当日の朝に配る作戦メモ。短く、迷わせない
+   IDEA: 前線に貼る作戦板。上から「乗る英雄 → 意識すること → 集結 → 防衛」の順に読む
+   PICTURE: 兵種比率の色帯（盾・槍・弓）を大きく。英雄は札で並べる
+   COLOUR and TYPE: 氷の紺地＋火晶のオレンジ。Dela Gothic One見出し、Zen Kaku Gothic New本文
+   LAYOUT: 1カラム、最大960px。比率の帯は横いっぱい */
+:root{color-scheme:light dark;
+ --bg:light-dark(#eef3f8,#0c1524);--panel:light-dark(#ffffff,#132036);--ink:light-dark(#14233a,#e6eef8);
+ --muted:light-dark(#55657c,#9aabc3);--line:light-dark(#d3dde9,#24344d);
+ --ice:light-dark(#2f6fb3,#7fb4ec);--ice-soft:light-dark(#e1ecf8,#1a2e4a);
+ --ember:light-dark(#d2551f,#f08a55);--ember-soft:light-dark(#fbe9df,#3a2219);
+ --in:#4a6488;--la:#c7612b;--mk:#d9a23b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 40px;display:grid;gap:22px}
+header{display:grid;gap:8px;border-bottom:3px solid var(--ink);padding-bottom:16px}
+h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0;text-wrap:balance}
+h1 span{color:var(--ember)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:14px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px);display:grid;gap:14px}
+h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:24px;line-height:1.2;margin:0}
+.heroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.hero{border-radius:12px;padding:14px 8px;text-align:center;font-weight:700;font-size:19px;background:var(--ice-soft);color:var(--ice)}
+.note{margin:0;font-size:15px;color:var(--muted)}
+.note b{color:var(--ink)}
+.call{border:2px solid var(--ember);border-radius:12px;padding:14px 18px;display:grid;gap:10px;background:var(--ember-soft)}
+.call .t{font-weight:700;color:var(--ember);font-size:15px}
+.call ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:c}
+.call li{counter-increment:c;display:flex;gap:12px;align-items:baseline;font-weight:700;font-size:19px}
+.call li::before{content:counter(c);flex:none;width:28px;height:28px;border-radius:7px;background:var(--ember);color:#fff;font-size:16px;display:grid;place-items:center}
+ul.pts{margin:0;padding:0;list-style:none;display:grid}
+ul.pts li{padding:10px 0;border-top:1px dashed var(--line)}
+ul.pts li:first-child{border-top:0}
+.who{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-weight:700;font-size:20px}
+.who small{font-weight:500;font-size:15px;color:var(--muted)}
+.bar{display:flex;height:40px;border-radius:9px;overflow:hidden;font-weight:700;font-size:15px}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap}
+.in{background:var(--in)}.la{background:var(--la)}.mk{background:var(--mk);color:#2a1d05!important}
+.ratio{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ratio b{font-size:22px;font-variant-numeric:tabular-nums}
+.ratio span{font-size:14px;color:var(--muted)}
+.sub{display:grid;gap:8px;padding-top:6px;border-top:1px dashed var(--line)}
+footer{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:700;background:var(--ice-soft)}
+tr.g td{background:var(--bg);font-weight:700;color:var(--ice);font-size:14px}
+td.n{font-weight:700;white-space:nowrap}
+td.n small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.lv{white-space:normal}
+td:nth-child(2),td:nth-child(3){white-space:nowrap}
+.pill{font-size:12px;border-radius:999px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.p0{background:var(--ice-soft);color:var(--ice)}.p1{background:var(--ember-soft);color:var(--ember)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.team{border-radius:12px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.team.main{background:var(--ice-soft)}.team.ghost{background:var(--ember-soft)}
+.team .lb{font-size:13px;font-weight:700}
+.team.main .lb{color:var(--ice)}.team.ghost .lb{color:var(--ember)}
+.team .nm{font-family:"Dela Gothic One",sans-serif;font-size:30px;line-height:1.1}
+.team p{margin:0;font-size:15px}
+.lead{display:flex;flex-wrap:wrap;gap:6px}
+.lead span{background:var(--panel);border-radius:8px;padding:3px 10px;font-weight:700;font-size:15px}
+.cmp td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp td.w{font-weight:700;color:var(--ember)}
+.slots5{display:flex;gap:4px;flex-wrap:wrap}
+.slots5 span{font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.t-in{background:#dfe6f0;color:#2e4466}.t-la{background:#f6dccb;color:#8a3b14}.t-mk{background:#f6e7c4;color:#6b4a06}
+.rg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+@media(max-width:700px){.rg{grid-template-columns:1fr}}
+.rc{border:1px solid color-mix(in srgb,var(--ember) 35%,transparent);border-radius:10px;padding:8px 10px}
+.rc h3{margin:0 0 6px;font-size:15px}
+.rc ol{margin:0;padding-left:20px}.rc li{margin:2px 0;font-size:13.5px}
+.rc .hs{font-size:12px;font-weight:700;border-radius:6px;padding:0 5px;background:#e3eef6;color:#1e4a6b;white-space:nowrap}
+.rc .tr{font-size:12px;color:var(--muted,#667)}
+.rc .rc .sub{margin-top:6px;padding-top:5px;border-top:1px dashed #ccd;font-size:12.5px}
+.flow{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.flow li{border-left:4px solid var(--ember);padding:4px 10px;background:color-mix(in srgb,var(--ember) 5%,transparent);border-radius:0 8px 8px 0}
+.flow li b.k{display:block;color:var(--ember)}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:700px){.ops{grid-template-columns:1fr}}
+.op{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.op h3{margin:0 0 4px;font-size:15px}.op .g{font-size:12px;color:var(--muted);margin-bottom:4px}
+.op ul{margin:0;padding-left:18px}.op li{margin:2px 0}
+.kt td,.kt th{text-align:center}
+.calc{font-variant-numeric:tabular-nums;font-size:13.5px}
+.rt td:first-child{white-space:nowrap;font-weight:700}
+.rt td:nth-child(4){white-space:normal}
+.rt td.who2{white-space:normal;font-weight:700;min-width:7em}
+.rt .red{color:#d11;font-weight:700}
+.rt .vc{color:#0f6b4f;font-weight:700;white-space:nowrap}.rt .ch{color:#4a3fb0;font-weight:700;white-space:nowrap}
+.fl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fl span{border:1px solid var(--line);border-radius:8px;padding:3px 8px}
+.fl span.c{border-color:var(--ember);color:var(--ember);font-weight:700}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+.toc{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px max(16px,4vw);margin:0 calc(-1*max(16px,4vw));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.toc::-webkit-scrollbar{display:none}
+.toc a{flex:none;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+.toc a:hover,.toc a:focus-visible{border-color:var(--ember);color:var(--ember)}
+.dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+.dl a{font-weight:700;color:var(--panel);background:var(--ember);text-decoration:none;border-radius:8px;padding:6px 14px}
+.top{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.2)}
+section{scroll-margin-top:64px}
+.tbl{-webkit-overflow-scrolling:touch}
+@media(max-width:600px){
+ .wrap{gap:16px}section{padding:16px 14px;border-radius:12px}h2{font-size:20px}
+ .rt thead{display:none}.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
+ .rt tr{padding:10px 0;border-top:1px solid var(--line)}.rt td{padding:2px 0;border:0}
+ .rt td:nth-child(2):not(:empty)::before{content:"担当者：";color:var(--muted);font-weight:500}
+ .rt td:nth-child(3){display:inline}.rt td:empty{display:none}
+ .cmp{font-size:12.5px}.cmp th,.cmp td{padding:5px 4px}
+ .dtab thead{display:none}.dtab,.dtab tbody{display:block}
+ .dtab tr{display:grid;grid-template-columns:1fr auto auto auto;gap:2px 10px;align-items:baseline;padding:8px 6px;border-top:1px solid var(--line)}
+ .dtab td{padding:0;border:0;white-space:nowrap}.dtab td:nth-child(5){grid-column:1/-1;padding-top:4px}
+ .dtab td:nth-child(3)::before{content:"戦力 ";color:var(--muted)}.dtab td:nth-child(4)::before{content:"★";color:var(--muted)}
+}
+@media print{.toc,.dl,.top{display:none}}
+@page{size:A4 portrait;margin:10mm}
+@media print{:root{color-scheme:light}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.wrap{padding:0;gap:14px}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1><span style="display:inline-block;color:inherit;font:inherit">4575サーバー</span>　<span style="display:inline-block;color:inherit;font:inherit">12月5日SVS戦略シート</span></h1>
+  <div class="chips"><span class="chip">12月5日（土）</span><span class="chip">自国 4575 ／ 敵国 4586</span><span class="chip">メイン T9M ／ ゴースト 111</span></div>
+</header>
+<nav class="toc" aria-label="目次"><a href="#team">編成</a><a href="#enemy">敵国</a><a href="#hero">乗り英雄</a><a href="#riders">乗り手</a><a href="#focus">意識</a><a href="#rally">集結比率</a><a href="#def">防衛比率</a><a href="#roles">役割</a><a href="#flow">基本の動き</a><a href="#ops">作戦A/B/C</a><a href="#swap">英雄の使い分け</a><a href="#riderrole">乗り手の役割</a><a href="#call">合図</a><a href="#check">確認・秒数</a><a href="#dia">ダイヤ加速</a><a href="#retreat">撤退</a></nav>
+<div class="dl"><a href="SVS_1205.pdf" download>PDFで保存</a><span>印刷・配布用（A4）</span></div>
+
+
+<section id="team">
+  <h2>メイン同盟・ゴースト同盟</h2>
+  <div class="duo">
+    <div class="team main"><span class="lb">メイン同盟　城を持って占領時間を稼ぐ</span><span class="nm">T9M</span>
+      <div class="lead"><span>駐屯主 ふじまる</span><span>2連集結 ふじまる→いしょぺん</span></div>
+      <p>T9Mは2連集結。1本目ふじまる、続けて2本目いしょぺん。いしょぺん（SMG）とSMGの乗り手は当日T9Mへ移籍。T9Mのメンバーは駐屯の補充と差し込みでふじまるを支える。</p></div>
+    <div class="team ghost"><span class="lb">ゴースト同盟　奪い返してT9Mへ渡す</span><span class="nm">111</span>
+      <div class="lead"><span>集結主① イチカ</span><span>② 峰不二子</span></div>
+      <p>峰不二子（nya）とnyaの乗り手は当日111へ移籍して乗る。</p></div>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>名前</th><th>役割</th><th>同盟</th><th>兵・総力</th><th>英雄（右上Lv★）</th><th>参加</th></tr></thead>
+    <tbody><tr><td class="n">ふじまる</td><td>駐屯主・T9M集結1本目</td><td>T9M</td><td>FC3・185M</td><td class="lv">防衛 ローガン5★4 ／ フレンダー5★5 ／ ジンマン5★5<br>集結 ジェロ5★5 ／ ミア5★4 ／ グレッグ5★4</td><td><span class="pill p0">20:00</span></td></tr><tr><td class="n">イチカ</td><td>111集結①</td><td>111</td><td>FC3</td><td class="lv">ジェロ5★5 ／ ミア4★3 ／ グレッグ5★4</td><td><span class="pill p1">21:00</span></td></tr><tr><td class="n">いしょぺん</td><td>T9M集結2本目</td><td>SMG→T9M</td><td>FC3・155M</td><td class="lv">ジェロ4★4 ／ ミア5★4 ／ グレッグ4★4</td><td><span class="pill p0">20:00</span></td></tr><tr><td class="n">峰不二子</td><td>111集結②</td><td>nya→111</td><td>FC3・138M</td><td class="lv">ジェロ4★3 ／ ミア5★4 ／ グレッグ4★3</td><td><span class="pill p1">21:00</span></td></tr></tbody>
+  </table></div>
+  <p class="note"><b>控え</b>：集結主は<b>咲タンゴ</b>（SMG・FC3・165M、ジェロ5★4・ミア5★5・グレッグ4★3。遅れる可能性があるため控え）とさぼりん。集結主が来られない・落ちた時は、咲タンゴ→さぼりんの順で代わる。駐屯主はふじまるで固定（控えなし）。ヨルカ・Cocoは入れる時間帯が分からないため、作戦には入れていない。</p>
+  <p class="note">選び方：駐屯主は防衛3英雄（ローガン・フレンダー・ジンマン）、集結主は集結3英雄（ジェロ・ミア・グレッグ）の育ちと兵の段階で上位を選んだ。</p>
+</section>
+
+<section id="enemy">
+  <h2>敵国 4586</h2>
+  <p class="note">主な同盟は <b>KTY</b>・<b>TrC</b>（ほかにFRY・kty）。</p>
+  <div class="tbl"><table class="cmp">
+    <thead><tr><th>地底</th><th>4575（自国）</th><th></th><th>4586（敵国）</th><th></th></tr></thead>
+    <tbody><tr><td class="num">1</td><td>イチカ（111）</td><td class="num">1,116</td><td>Nick（KTY）</td><td class="num w">1,268</td></tr><tr><td class="num">2</td><td>ふじまる（T9M）</td><td class="num">1,083</td><td>Su Ra!（TrC）</td><td class="num w">1,103</td></tr><tr><td class="num">3</td><td>ターキーくぱ郎（SMG）</td><td class="num w">1,034</td><td>H3Mm3RfaLL（KTY）</td><td class="num">962</td></tr><tr><td class="num">4</td><td>咲タンゴ（SMG）</td><td class="num w">1,019</td><td>Cali_lgo（kty）</td><td class="num">913</td></tr><tr><td class="num">5</td><td>ヨルカ（T9M）</td><td class="num w">964</td><td>Raja Bersiong（TrC）</td><td class="num">912</td></tr><tr><td class="num">6</td><td>CoCo（T9M）</td><td class="num w">961</td><td>QUINN（KTY）</td><td class="num">887</td></tr></tbody>
+  </table></div>
+  <p class="note">地底の上位2人は敵国が上（Nick 1,268）。3位以下は自国が上回っていて、層は自国が厚い。</p>
+  <h2 style="font-size:19px">敵国の防衛編成（8人分）</h2>
+  <div class="tbl"><table class="cmp dtab">
+    <thead><tr><th>名前</th><th>同盟</th><th>編成の戦力</th><th>★</th><th>防衛の5英雄（兵種とLv）</th></tr></thead>
+    <tbody><tr style="background:color-mix(in srgb,var(--ember) 8%,transparent)"><td class="n">Nick ★</td><td>KTY</td><td class="num">32.9M</td><td class="num">1,515</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-in">盾80</span><span class="t-la">槍80</span><span class="t-la">槍80</span><span class="t-mk">弓80</span></div></td></tr><tr style="background:color-mix(in srgb,var(--ember) 8%,transparent)"><td class="n">Su Ra! ★</td><td>TrC</td><td class="num">21.4M</td><td class="num">1,450</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-in">盾80</span><span class="t-la">槍80</span><span class="t-mk">弓80</span><span class="t-mk">弓80</span></div></td></tr><tr style="background:color-mix(in srgb,var(--ember) 8%,transparent)"><td class="n">1LT SCARFACE ★</td><td>TrC</td><td class="num">11.9M</td><td class="num">1,427</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-in">盾80</span><span class="t-la">槍80</span><span class="t-mk">弓80</span><span class="t-in">盾80</span></div></td></tr><tr><td class="n">esmerenghoy</td><td>FRY</td><td class="num">9.8M</td><td class="num">1,293</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-la">槍77</span><span class="t-mk">弓77</span><span class="t-mk">弓77</span><span class="t-la">槍79</span></div></td></tr><tr><td class="n">MZR</td><td>TrC</td><td class="num">6.5M</td><td class="num">1,303</td><td><div class="slots5"><span class="t-in">盾78</span><span class="t-la">槍78</span><span class="t-mk">弓78</span><span class="t-mk">弓78</span><span class="t-la">槍79</span></div></td></tr><tr><td class="n">Mullach</td><td>KTY</td><td class="num">7.7M</td><td class="num">1,308</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-in">盾79</span><span class="t-mk">弓79</span><span class="t-la">槍80</span><span class="t-mk">弓80</span></div></td></tr><tr><td class="n">Nick_JR01</td><td>KTY</td><td class="num">7.2M</td><td class="num">1,309</td><td><div class="slots5"><span class="t-in">盾77</span><span class="t-in">盾77</span><span class="t-mk">弓76</span><span class="t-la">槍79</span><span class="t-mk">弓79</span></div></td></tr><tr><td class="n">Pisces</td><td>TrC</td><td class="num">7.1M</td><td class="num">1,316</td><td><div class="slots5"><span class="t-in">盾80</span><span class="t-la">槍80</span><span class="t-mk">弓72</span><span class="t-mk">弓80</span><span class="t-la">槍80</span></div></td></tr></tbody>
+  </table></div>
+  <div class="lead" style="margin-top:10px"><b>要注意の3人（★印）</b>
+<ul style="margin:6px 0 0;padding-left:20px">
+<li><b>Nick（KTY・地底1位）</b>：戦力 <b>32.9M</b>・★1,515。5英雄すべてLv80・満星・スキルLv5で、編成は盾2・槍2・弓1。2体目の盾、2体目の槍（S3）と弓は赤い装備（Lv11〜15）。<b>弱い所</b>は1体目の槍で、装備はLv4〜7。専門家はホルガー（スキルLv5・Lv5）。</li>
+<li><b>Su Ra!（TrC・地底2位）</b>：戦力 <b>21.4M</b>・★1,450。5英雄すべてLv80で、編成は盾2・槍1・弓2。2体目の盾、槍と1体目の弓は赤い装備（Lv11〜12）。<b>弱い所</b>は1体目の盾（装備が未強化）と、2体目の弓（S3）が満星でなく、スキルLv4・装備未強化なところ。槍（S3）も満星でなくスキルLv4。専門家はホルガー（スキルLv5・Lv4）。</li>
+<li><b>1LT SCARFACE（TrC）</b>：戦力 <b>11.9M</b>・★1,427。5英雄すべてLv80・スキルLv5で、編成は<b>盾3</b>・槍1・弓1と一番守り寄り。2体目の盾、槍と弓はオレンジ装備（Lv5〜9）。<b>弱い所</b>は1体目と3体目の盾で、装備が未強化。2体目の盾は満星ではない。専門家はホルガー（スキルLv5・Lv4）。</li>
+<li>ほかの5人は6.5〜9.8Mで、上の3人とは差がある。</li>
+</ul></div>
+<p class="note">ほかの5人も<b>先頭が同じ盾英雄（Lv77〜80）</b>で、英雄はほぼLv76〜80。KTYとSu Ra!は盾を2体、SCARFACEは盾を3体入れて守りを厚くしている。自国の集結は盾の多い駐屯に当たる想定で、弓を減らさないこと。Nick・Su Ra!の駐屯には一番強い集結（イチカ）を当てる。</p>
+<h2 style="font-size:19px">敵国のまとめ</h2>
+<ul class="note" style="padding-left:20px;margin:4px 0">
+<li><b>トップは強い</b>：Nick（32.9M・地底1,268）とSu Ra!（21.4M・地底1,103）は自国の1位より上。</li>
+<li><b>層は自国が厚い</b>：地底3〜6位はすべて自国が上回る。</li>
+<li><b>防衛は盾寄り</b>：8人とも盾が先頭、KTYとSu Ra!は盾2体、SCARFACEは盾3体。英雄はほぼLv76〜80まで育っている。</li>
+</ul>
+</section>
+
+<section id="hero">
+  <h2>乗り手の指定英雄</h2>
+  <div class="heroes"><div class="hero">ボーガン</div><div class="hero">フレンダー</div><div class="hero">ソユン</div><div class="hero">リンセツ</div></div>
+  <p class="note"><b>指定されたメンバーは、乗るときの英雄をこの指定どおりにする。</b></p>
+  <p class="note"><b>指定メンバー以外で、指定の乗り英雄のスキル5を持っている人は幹部へ連絡。</b></p>
+</section>
+
+<section id="riders">
+  <h2>乗り手（4集結分）</h2>
+  <p class="note">アンケートから、<b>兵士のティア</b>と<b>指定の乗り英雄のスキル</b>で選んだ。各集結の上4人は乗り英雄の効果が乗る枠なので、先に乗る。</p>
+  <div class="rg"><div class="rc"><h3>T9M 1本目 ふじまる</h3><ol><li><b>[T9M]さぼりん【ｲﾁﾐ】</b> <span class="hs">ソユン4</span> <span class="tr">FC3</span></li><li><b>[T9M]まのり</b> <span class="hs">ソユン5</span> <span class="tr">FC1</span></li><li><b>[T9M]いとち</b> <span class="hs">ソユン4</span> <span class="tr">FC1</span></li><li><b>[T9M]ﾀｹﾉｺ【ｲﾁﾐ】</b> <span class="hs">ソユン4</span> <span class="tr">FC1</span></li></ol><div class="sub">兵を足す人：[T9M]さんぺいちゃん・[T9M]左英雄ジェジェソジャフ</div></div><div class="rc"><h3>T9M 2本目 いしょぺん</h3><ol><li><b>[SMG]凪</b> <span class="hs">ソユン5</span> <span class="tr">FC2・FC1・出入りあり</span></li><li><b>[SMG]りくょぺん</b> <span class="hs">ソユン4</span> <span class="tr">FC2</span></li><li><b>[SMG]イゴール</b> <span class="hs">ソユン4</span> <span class="tr">FC2・FC1</span></li><li><b>[SMG]ShU</b> <span class="hs">ソユン4</span> <span class="tr">FC2・FC1</span></li></ol><div class="sub">兵を足す人：[SMG]とろろろ・[SMG]パリピドン</div></div><div class="rc"><h3>111 集結① イチカ（強い駐屯へ）</h3><ol><li><b>[111]あっぷ</b> <span class="hs">フレンダー5</span> <span class="tr">FC3</span></li><li><b>[111]MuuuMuuu</b> <span class="hs">フレンダー5</span> <span class="tr">FC2</span></li><li><b>[111]くるりん</b> <span class="hs">ソユン5</span> <span class="tr">FC2・FC1</span></li><li><b>[111]くるくる</b> <span class="hs">ソユン5</span> <span class="tr">FC1</span></li></ol><div class="sub">兵を足す人：[111]teno（22:00〜）・[111]boboa</div></div><div class="rc"><h3>111 集結② 峰不二子</h3><ol><li><b>[111]roro</b> <span class="hs">ソユン5</span> <span class="tr">FC1</span></li><li><b>[111]ろまね</b> <span class="hs">フレンダー5</span> <span class="tr">FC2・出入りあり</span></li><li><b>[111]ぷにゃたん</b> <span class="hs">ソユン5</span> <span class="tr">T10・出入りあり</span></li><li><b>[nya]ななぽん</b> <span class="hs">ソユン4</span> <span class="tr">FC1</span></li></ol><div class="sub">兵を足す人：[111]はるまき・[111]ポッポ（23:00〜）</div></div></div>
+  <p class="note">予備：[SMG]ハナコ・[111]ここにゃ・[111]ちゃんみー・[111]lucky123・[T9M]さくらわらびもち・[T9M]みろみ・[T9M]tamapi（空きがあれば兵を足す）。T9M 2本目（いしょぺん）の乗り手はSMGのメンバーで、いしょぺんと一緒にT9Mへ移る。T9M 1本目（ふじまる）はT9Mのメンバーが乗り、城を取ったらそのまま駐屯になる。</p>
+  <p class="note">咲タンゴさんは控えの集結主。間に合って集結主を代わる時は、その集結の乗り手はそのまま咲タンゴさんに乗る。</p>
+</section>
+
+<section id="focus">
+  <h2>意識すること</h2>
+  <div class="call">
+    <span class="t">今回はここを意識する</span>
+    <ol><li>高ティアの兵士を先に乗せる</li><li>乗り英雄の4人を先に乗せる</li></ol>
+  </div>
+  <ul class="pts">
+    
+    <li>バフの強い人から優先して枠を埋めていく。</li>
+    <li>敵国が防衛英雄に入れ替える前に、ゴーストを当てたい。</li>
+  </ul>
+</section>
+
+<section id="rally">
+  <h2>集結の英雄と比率</h2>
+  <div class="who">ジェロ・ミア・グレッグ<small>（アロンゾ）</small></div>
+  <div class="bar"><span class="in" style="width:40%">盾40</span><span class="la" style="width:20%">槍20</span><span class="mk" style="width:40%">弓40</span></div>
+  <div class="ratio"><b>40：20：40</b><span>盾：槍：弓</span></div>
+</section>
+
+<section id="def">
+  <h2>防衛の英雄と比率</h2>
+  <div class="who">ローガン・フレンダー・ジンマン</div>
+  <div class="bar"><span class="in" style="width:60%">盾60</span><span class="la" style="width:40%">槍40</span></div>
+  <div class="ratio"><b>60：40：0</b><span>盾：槍：弓</span></div>
+  <div class="sub">
+    <p class="note"><b>一部の駐屯主の場合</b>（指示があったとき）</p>
+    <div class="bar"><span class="in" style="width:60%">盾60</span><span class="la" style="width:20%">槍20</span><span class="mk" style="width:20%">弓20</span></div>
+    <div class="ratio"><b>60：20：20</b><span>盾：槍：弓</span></div>
+  </div>
+</section>
+
+<section id="roles">
+  <h2>役割分担</h2>
+  <div class="tbl"><table class="rt">
+    <thead><tr><th>担当</th><th>担当者</th><th>連絡</th><th>やること</th></tr></thead>
+    <tbody><tr><td>① 指揮官（＋サポート1人）</td><td class="who2">ひだりさん</td><td class="vc">VC</td><td>各担当の情報から戦況を判断して指揮。秒数の指示を出す</td></tr><tr><td>② 同盟チャット書き込み</td><td class="who2">ひだりさん・さんぺいちゃん<br><span class="red">111メンバーは？</span></td><td class="ch">チャット</td><td>VCに入れない人へ、乗り手・集結主の移動や秒数などを流す</td></tr><tr><td>③ 比率・乗りの調整</td><td class="who2">ひだりさん・さんぺいちゃん<br><span class="red">111メンバーは？</span></td><td class="ch">チャット</td><td>駐屯の兵比率と乗りを調整。バフ主に英雄を指示</td></tr><tr><td>④ 敵の行軍秒数・ペットバフ記録</td><td class="who2"></td><td class="ch">チャット</td><td>敵の行軍秒数を都市にマーク。ペットバフが付いた時間・切れた時間もマーク</td></tr><tr><td>⑤ 駐屯入れ替え</td><td class="who2"></td><td class="vc">VC</td><td>入れ替え時に主の行軍秒数を読み上げ、合わせて駐屯を抜く。入れ替え狙いの敵の単騎を見張る</td></tr><tr><td>⑥ レポート分析</td><td class="who2"></td><td class="vc">VC</td><td>何連で落ちたか、誰がどれだけ削ったか、バフ差、敵の比率と兵士レベル、差し込みの成否と秒数のズレ</td></tr><tr><td>⑦ 敵集結の監視</td><td class="who2"></td><td class="vc">VC</td><td>敵の集結・キャンセルをすぐ指揮官へ。敵の駐屯中は矢印を確認。ゴースト使用時は何秒差か確認</td></tr><tr><td>⑧ 集結の乗り手管理</td><td class="who2"></td><td class="ch">チャット</td><td>2分前に指定の4人へ乗る指示→乗ったら残りの人へ。足りない時は声をかけて必ず埋める</td></tr><tr><td>⑨ 差し込み指示</td><td class="who2"></td><td class="ch">チャット</td><td>敵の行軍秒数から差し込み秒数を逆算して伝える。入れ替え時は主に合わせて駐屯を出させる</td></tr><tr><td>戦略担当</td><td class="who2">Coco</td><td></td><td>作戦と戦略を考える</td></tr></tbody>
+  </table></div>
+  <div class="fl"><span>敵の情報を集める（④・⑦）</span>→<span class="c">指揮官が判断（①）</span>→<span>全体へ指示（②・⑧・⑨）</span></div>
+  <p class="note">⑥が結果を振り返って指揮官へ伝え、次の集結に活かす。VCに入れない人は②の同盟チャットで情報を確認する。</p>
+</section>
+
+<section id="flow">
+  <h2>基本の動き（メイン × ゴーストのリレー）</h2>
+  <p class="note"><b>T9M（メイン）</b>は城を持って占領時間を稼ぐ。<b>111（ゴースト）</b>は敵国から城を奪い返し、T9Mへ渡す。これを繰り返す。</p>
+  <ul class="flow">
+    <li><b class="k">開戦 21:00</b>T9M全員で単騎奪取。同時に111が集結を発起する。<br>取れた → T9Mは防衛へ（防衛の英雄と比率）。111の集結は残り1分で中止（途中で奪われたらそのまま奪取）。<br>取られた → 待機中の111の集結で即奪還し、T9Mへ渡す。</li>
+    <li><b class="k">奪還</b>111は「敵国の集結が着弾してから1分後以降」に着くように発起する。T9Mが守れたら、集結主の召喚か防具外しで止める。</li>
+    <li><b class="k">引き渡し</b>111が取ったら、T9Mから防衛の単騎と乗り手をすぐ出す。<b>T9M着弾の1〜2秒前に111は全員帰還</b>。失敗したらT9Mからすぐ集結してやり直す。</li>
+    <li><b class="k">後ろに入られた時</b>111の集結の後ろに敵国の集結が入った場合、残り2分以内ならそのまま出発してT9Mの駐屯で受ける。2分以上あれば出し直す。</li>
+  </ul>
+  <p class="note">移籍は同盟ごとに組を分けて動く。砲台に行く人も、SVS用の同盟から行く。</p>
+</section>
+
+<section id="ops">
+  <h2>戦力差で選ぶ作戦</h2>
+  <div class="ops">
+    <div class="op"><h3>作戦A 押し切り・維持</h3><div class="g">自国が格上（戦力差20%以上）</div><ul>
+      <li>メイン：トップ＋2集結主、ゴースト：2番手＋2〜4集結主。</li>
+      <li>T9Mが城を守り、111は砲台攻撃OK。</li>
+      <li>ペットバフ：トップはON、2番手はOFFで温存。トップのバフが切れて崩れそうなら、2番手がONにして駐屯主を交代。</li></ul></div>
+    <div class="op"><h3>作戦B カウンター・リレー</h3><div class="g">拮抗（±20%）</div><ul>
+      <li>組み分けは作戦Aと同じ。敵国集結の直後にカウンターを被せる。</li>
+      <li>開戦時ペットバフON：トップと、111の集結主（2番手以外）。2番手は温存。</li>
+      <li>バフが切れたらメインとゴーストを入れ替え。111→T9Mへ2番手を含む3部隊が移り、温存した2番手がONで防衛を交代。</li></ul></div>
+    <div class="op"><h3>作戦C 連撃カウンター</h3><div class="g">敵国が格上（戦力差20%以上）</div><ul>
+      <li>主力を111に集める（トップ＋2番手＋3〜5集結主）。T9Mは城の受け皿になる集結主1名。</li>
+      <li>開戦：111の集結主2名がT9Mへ移って単騎奪取。111はトップ・2番手ともう1名で保険の3集結（ペットバフOFF）。取れたら集結は残り1分でキャンセルし、2名は111へ戻る。</li>
+      <li>ペットバフは段階で使う：開戦は全員温存 → 2〜3回抜けなければ3番手以下ON → それでもダメならトップ2人もON。</li></ul></div>
+  </div>
+  <p class="note">地底の比較では上位2人は敵国、3位以下は自国が上。当日の戦力差を見て作戦を決める。</p>
+</section>
+
+<section id="swap">
+  <h2>集結主・駐屯主の英雄の使い分け</h2>
+  <ul class="pts">
+    <li>集結主・駐屯主は<b>3人全員のスキルと専用装備が発動</b>する。手間でも、攻撃（集結の英雄）と防衛（防衛の英雄）で入れ替える。</li>
+    <li>111からT9Mへの引き渡しは<b>防衛の英雄で受け取る</b>。入れ替えが手間な場合、トップは防衛優先でOK。</li>
+    <li>育成の目安は<b>星5＋専用武器Lv7</b>程度。</li>
+  </ul>
+</section>
+
+<section id="riderrole">
+  <h2>乗り手の役割</h2>
+  <ul class="pts">
+    <li><b>兵を足す</b>：集結主1人の兵では箱がスカスカ（例：14万／100万）。乗り手の兵で満タンにするのが1つ目の役目。</li>
+    <li><b>スキルを足す</b>：効くのは<b>一番左の英雄の遠征スキル（右上）</b>だけ。2番目・3番目の英雄は兵を運ぶだけ。効くのは上から4人分まで。指名された4人は1分以内に乗り、そのあと5人目以降が箱を埋める。</li>
+    <li><b>違うスキルを組み合わせる</b>：同じスキルは足し算、違うスキルは掛け算で伸びる。<span class="calc">ジェシー×4人＝1＋0.25×4＝2.0倍 ／ ジェシー2人＋ソユン2人＝(1＋0.5)×(1＋0.5)＝2.25倍</span></li>
+    <li><b>駐屯の乗り手</b>：上から4人を事前に決めて固定する。4枠が乗ったのを確認してから、ほかの人が乗る。比率は駐屯主に合わせる。</li>
+    <li><b>防衛の増援</b>：減るのは主に盾なので、盾を送る。槍も削られていたら槍も補充。111は守り切るつもりがないので増援不要。</li>
+  </ul>
+</section>
+
+<section id="call">
+  <h2>集結の合図：号令の7分後に着弾</h2>
+  <div class="call">
+    <span class="t">着弾コール 3ステップ</span>
+    <ol><li>号令：着弾時刻（号令から7分後）をチャットに2回投稿</li><li>待機：号令が出たらチャットは控える（号令の前後は雑談OK）</li><li>発起：ペットバフは必ず発起ボタンを押す前にONにする</li></ol>
+  </div>
+</section>
+
+<section id="check">
+  <h2>各自の確認事項と城までの着弾時間</h2>
+  <ul class="pts">
+    <li>自分の都市から城までの行軍秒数を確認しておく（下の表）。</li>
+    <li>集結や駐屯に乗ったら、自分の兵士数を覚えておく。補充の目安にする。</li>
+    <li>駐屯の乗り手は駐屯主の比率に合わせる。基本は盾が減っていく。槍も削られるので、こまめに補充する。</li>
+    <li>VCを聞けるかどうかを事前に伝えておく。VC中、乗り手は基本ミュート（必要なら発言）。静かな環境で。</li>
+  </ul>
+  <div class="tbl"><table class="kt">
+    <thead><tr><th>城からの距離</th><th>着弾までの秒数</th><th>使い方</th></tr></thead>
+    <tbody><tr><td>城に接する列</td><td>36・39・43</td><td>駐屯主・集結主</td></tr>
+    <tr><td>2列目</td><td>45・47・50</td><td>固定の乗り手</td></tr>
+    <tr><td>3列目</td><td>52・55・58</td><td>差し込み・空き枠の乗り手</td></tr>
+    <tr><td>4列目</td><td>58・66</td><td>差し込みはこの距離まで</td></tr></tbody>
+  </table></div>
+  <p class="note">城の四方とも同じ並び。辺の中央寄りが36秒で一番近く、角に近いマスは43秒。行軍速度のバフで多少ずれるので、自分の秒数は事前に確認する。</p>
+</section>
+
+<section id="dia">
+  <h2>ダイヤ加速（行軍25%短縮）早見表</h2>
+  <div class="tbl"><table class="kt">
+    <thead><tr><th>加速前の残り</th><th>加速後</th><th>メモ</th></tr></thead>
+    <tbody><tr><td>20秒</td><td>15秒</td><td></td></tr><tr><td>16秒</td><td>12秒</td><td></td></tr><tr><td>12秒</td><td>9秒</td><td></td></tr><tr><td>8秒</td><td>6秒</td><td></td></tr>
+    <tr><td>4秒</td><td>3秒</td><td>口頭のカウントは1秒ほど遅れるので、ここが調整ポイント</td></tr>
+    <tr><td>3秒</td><td>2.25秒</td><td></td></tr><tr><td>2秒</td><td>1.5秒</td><td></td></tr>
+    <tr><td>1秒</td><td>0.75秒</td><td>同時処理される可能性が高い</td></tr></tbody>
+  </table></div>
+  <p class="note"><b>残り1カウントになったら同時処理されるので、ためらわず加速する。</b></p>
+</section>
+
+<section id="retreat">
+  <h2>撤退の基準</h2>
+  <ul class="pts">
+    <li><b>全作戦・全ペットバフでも抜けない</b>：作戦A・B・Cを試し、全員がペットバフONでも奪取・維持できない。→ 深追いをやめ、兵士と資源の消耗を止める。</li>
+    <li><b>占領時間に30分以上の差</b>：合計5時間の王城戦（2.5時間占領で勝利）で、敵国と30分以上の差が付いた。→ 逆転が厳しいラインとして早めに撤退を判断する。</li>
+    <li>みんなで勝ちを目指しつつ、ギスギスせずに楽しく。基準に達したら幹部で判断を共有し、無理せず次に切り替える。</li>
+  </ul>
+</section>
+
+<footer><span>比率は盾：槍：弓の順。時刻は作戦開始基準。</span><span>製作者「FURUKANA」</span></footer>
+</div>
+<a class="top" href="#" aria-label="ページの先頭へ">↑</a>
+</body>
+</html>
