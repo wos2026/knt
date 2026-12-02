@@ -106,17 +106,19 @@ td:nth-child(2),td:nth-child(3){white-space:nowrap}
 .fl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
 .fl span{border:1px solid var(--line);border-radius:8px;padding:3px 8px}
 .fl span.c{border-color:var(--ember);color:var(--ember);font-weight:700}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-.toc{position:sticky;top:0;z-index:10;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px max(16px,4vw);margin:0 calc(-1*max(16px,4vw));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+html{scroll-behavior:smooth;scroll-padding-top:110px}
+.toc{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:6px;padding:10px 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .toc::-webkit-scrollbar{display:none}
 .toc a{flex:none;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
 .toc a:hover,.toc a:focus-visible{border-color:var(--ember);color:var(--ember)}
 .dl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
 .dl a{font-weight:700;color:var(--panel);background:var(--ember);text-decoration:none;border-radius:8px;padding:6px 14px}
 .top{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0/.2)}
-section{scroll-margin-top:64px}
+section{scroll-margin-top:110px}
+@media(max-width:600px){section{scroll-margin-top:64px}}
 .tbl{-webkit-overflow-scrolling:touch}
 @media(max-width:600px){
+ .toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:10px 16px}
  .wrap{gap:16px}section{padding:16px 14px;border-radius:12px}h2{font-size:20px}
  .rt thead{display:none}.rt,.rt tbody,.rt tr,.rt td{display:block;width:100%}
  .rt tr{padding:10px 0;border-top:1px solid var(--line)}.rt td{padding:2px 0;border:0}
